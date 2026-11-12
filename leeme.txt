@@ -1,0 +1,13 @@
+METRÓNOMO V9 - OFFLINE (versión de prueba)
+
+1. Publica los cinco archivos (index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png) juntos en un sitio HTTPS, por ejemplo GitHub Pages.
+2. En Safari del iPhone abre ese enlace mientras tengas Internet. Espera a que cargue una vez.
+3. Safari > Compartir > Agregar a pantalla de inicio > Abrir como app web.
+4. Abre la aplicación desde el icono y realiza la primera prueba CON Internet.
+5. Activa modo avión, cierra y vuelve a abrir la aplicación desde el icono. Comprueba que abre sin señal.
+6. Realiza una prueba corta. El registro quedará guardado localmente.
+7. Exporta el CSV como respaldo con regularidad. NO BORRES los datos de Safari ni la app antes de respaldar.
+
+NOTA IMPORTANTE: V9 offline aún NO sincroniza automáticamente con Google Sheets. Para una sincronización real y segura hará falta implementar un servicio de envío autenticado que confirme el registro y evite duplicados. La cola de pendientes se conserva localmente; no se marca como enviada.
+
+No reemplaces todavía tu Apps Script V8. La V8 y sus dashboards siguen funcionando. Los registros antiguos de V8 no se migran automáticamente a V9.
