@@ -11,8 +11,16 @@
 <div class="actions"><button class="primary" id="start">▶ Iniciar</button><button class="secondary" id="pause" disabled>Pausar</button><button class="secondary" id="reset">Reiniciar</button></div>
 <section class="prompt" id="rep-prompt"><h2>✅ Serie <span id="series-number"></span> terminada</h2><p class="muted">¿Cuántas repeticiones completaste? El descanso ya está corriendo. Si no cambias nada, se considera la serie completa.</p><div class="rep-controls"><button id="minus" type="button" aria-label="Restar repetición">−</button><input id="actual" type="number" min="0" max="999" step="1" inputmode="numeric"><button id="plus" type="button" aria-label="Sumar repetición">+</button></div><button id="confirm" class="primary" style="width:100%">Guardar repeticiones</button><p id="prompt-note" class="note"></p></section>
 <section class="prompt" id="rating"><h2>¿Cómo sentiste el ejercicio?</h2><p id="rating-context" class="muted"></p><div class="ratings"><button data-rating="verde"><span>🟢</span>Sin problemas</button><button data-rating="amarillo"><span>🟡</span>Con dificultad</button><button data-rating="rojo"><span>🔴</span>No completé</button></div><p id="rating-status" class="muted"></p></section>
-<section class="card"><h3>Respaldo local · sin conexión</h3><p class="note">Esta versión funciona sin conexión una vez instalada. Cada entrenamiento queda en este dispositivo. Exporta el CSV como respaldo; la sincronización automática con Google Sheets todavía no está habilitada.</p><p id="syncstatus" class="note" aria-live="polite">Sincronización automática pendiente de configurar.</p><p id="pending-count" class="note">0 entrenamientos pendientes de sincronización.</p><button id="export" class="primary">Exportar historial CSV</button><button id="export-pending" class="secondary" type="button">Exportar pendientes CSV</button><button id="backup-info" class="secondary" type="button">Cómo proteger mis datos</button><p><a target="_blank" href="https://docs.google.com/spreadsheets/d/1aqOPVEAzeVzFCtVSLHxS-_v6IL0lgs3PfAqotyOUAU0/edit#gid=7639255">Abrir Google Sheets</a></p></section>
-<section class="card history" id="history"></section><p class="note">Versión V9 offline. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+<section class="card"><h3>Sincronización · Google Sheets</h3>
+<p class="note">El metrónomo funciona sin Internet. Al recuperar la conexión, intenta sincronizar los ejercicios pendientes con la bitácora de Rey y Príncipe. Solo los elimina de pendientes después de recibir confirmación del servidor.</p>
+<label>Clave de sincronización (configurada por ti en Netlify)
+<input id="sync-key" type="password" autocomplete="off" placeholder="Introduce tu clave privada" /></label>
+<div class="actions" style="margin-top:10px"><button id="save-sync-key" class="secondary" type="button">Guardar clave</button><button id="sync-now" class="primary" type="button">Sincronizar ahora</button></div>
+<p id="syncstatus" class="note" aria-live="polite">Sincronización pendiente de configurar.</p>
+<p id="pending-count" class="note">0 entrenamientos pendientes.</p>
+<div class="actions"><button id="export" class="secondary" type="button">Exportar historial CSV</button><button id="export-pending" class="secondary" type="button">Exportar pendientes CSV</button><button id="backup-info" class="secondary" type="button">Cómo proteger mis datos</button></div>
+<p><a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1aqOPVEAzeVzFCtVSLHxS-_v6IL0lgs3PfAqotyOUAU0/edit">Abrir Google Sheets</a></p></section>
+<section class="card history" id="history"></section><p class="note">Versión V10 offline con sincronización. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
 </main><script>
 (()=>{
 'use strict';const $=id=>document.getElementById(id);const fields=['exercise','weight','unit','reps','down','up','labels','sets','rest','prep'];const phaseLabels={'arriba-abajo':{down:'ABAJO',up:'ARRIBA'},'jala-libera':{down:'LIBERA',up:'JALA'},'empuja-libera':{down:'LIBERA',up:'EMPUJA'}};let activeProfile=localStorage.getItem('tempo-active-profile')||'Rey';let cfg=null,mode='idle',stage=null,deadline=0,remaining=0,raf=0,lastSecond=-1,ctx=null,wakeLock=null,series=0,rep=0,actualReps=[],saved=false,startedAt=0,pausedAt=0,totalPaused=0;
@@ -82,13 +90,68 @@ $('pause').onclick=()=>{if(mode==='running'){remaining=Math.max(0,(deadline-perf
 $('reset').onclick=reset;
 function getHistory(){try{return JSON.parse(localStorage.getItem('tempo-history')||'[]')}catch(e){return[]}}
 function renderHistory(){const h=$('history');h.replaceChildren();const a=getHistory().filter(x=>(x.perfil||x.profile||'Rey')===activeProfile).slice(0,8);const title=document.createElement('h3');title.textContent='Historial local · '+activeProfile;h.append(title);a.forEach(x=>{const d=document.createElement('div');const total=x.repeticionesPorSerie?x.repeticionesPorSerie.reduce((p,q)=>p+q,0):null;d.textContent=`${x.semaforo||x.rating||''} · ${x.fecha||x.date} · ${x.ejercicio||x.exercise} · ${x.peso??x.weight} ${x.unidad||'kg'} · ${total===null?'':total+' reps reales · '}${x.series??x.sets} series`;h.append(d)})}
-function pending(){try{return JSON.parse(localStorage.getItem('tempo-pending-v9')||'[]')}catch(e){return []}}
-function statusPending(){const n=pending().length;$('pending-count').textContent=n+' entrenamiento'+(n===1?'':'s')+' guardado'+(n===1?'':'s')+' en este dispositivo, pendiente'+(n===1?'':'s')+' de sincronización.';$('syncstatus').textContent=n?'✓ Registro local confirmado. Exporta el CSV para respaldo.':'Sincronización automática con Google Sheets aún no configurada.'}
-function sendToSheet(item){
- const old=pending();old.push({...item,registroId:item.registroId||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2))});
- try{localStorage.setItem('tempo-pending-v9',JSON.stringify(old));statusPending()}catch(e){$('syncstatus').textContent='⚠ No se pudo guardar el registro pendiente. Exporta el historial ahora mismo.'}
+const SYNC_QUEUE_KEY = 'tempo-pending-v9';
+let syncing=false;
+function pending(){try{const p=JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||'[]');return Array.isArray(p)?p:[]}catch(e){return []}}
+function statusPending(message){
+ const n=pending().length;
+ $('pending-count').textContent=n+' entrenamiento'+(n===1?'':'s')+' pendiente'+(n===1?'':'s')+' de sincronización.';
+ if(typeof message==='string') $('syncstatus').textContent=message;
+ else if(!syncing) $('syncstatus').textContent=n?'Entrenamientos guardados en el iPhone. Sincronización pendiente.':'No hay entrenamientos pendientes.';
 }
-document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click',()=>{if(mode!=='done'||saved)return;if($('rep-prompt').style.display!=='none'&&!storeReps()){alert('Corrige las repeticiones antes de guardar.');return}saved=true;$('rep-prompt').style.display='none';b.classList.add('selected');const item={...cfg,repeticionesPorSerie:actualReps.slice(),semaforo:b.dataset.rating,fecha:new Date().toLocaleString('es-MX')};const a=getHistory();a.unshift(item);try{localStorage.setItem('tempo-history',JSON.stringify(a.slice(0,1500)))}catch(e){}$('rating-status').textContent='Resultado: '+item.semaforo.toUpperCase();renderHistory();sendToSheet(item)}));
+function sendToSheet(item){
+ const list=pending();
+ const withId={...item,registroId:item.registroId||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2))};
+ list.push(withId);
+ try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(list));statusPending('✓ Guardado en el iPhone. Se sincronizará cuando haya conexión.');
+   if(navigator.onLine) setTimeout(syncNow,300);
+ }catch(e){statusPending('⚠ No se pudo guardar el pendiente. Exporta el historial CSV ahora.');}
+}
+const syncKey=()=>{try{return localStorage.getItem('tempo-sync-key-v10')||''}catch(e){return ''}};
+$('sync-key').value=syncKey();
+$('save-sync-key').onclick=()=>{
+ const key=$('sync-key').value.trim();
+ if(key.length<16){alert('La clave debe tener al menos 16 caracteres; usa la misma que configuraste en Netlify.');return}
+ try{localStorage.setItem('tempo-sync-key-v10',key);statusPending('Clave guardada en este iPhone. Pulsa Sincronizar ahora.')}catch(e){alert('No se pudo guardar la clave.')} 
+};
+async function syncNow(){
+ if(syncing)return;
+ const list=pending();
+ if(!list.length){statusPending('Todo al día: no hay ejercicios pendientes.');return}
+ if(!navigator.onLine){statusPending('Sin Internet: los ejercicios permanecen guardados localmente.');return}
+ const key=syncKey();
+ if(!key){statusPending('Falta introducir y guardar la clave de sincronización.');return}
+ syncing=true;$('sync-now').disabled=true;let completed=0;
+ statusPending('Conectando con Google Sheets…');
+ try{
+  for (const rec of list){
+   // Releer la cola para evitar descartar elementos que se hayan añadido mientras se sincroniza.
+   if(!pending().some(x=>x.registroId===rec.registroId))continue;
+   const control=new AbortController();const timer=setTimeout(()=>control.abort(),25000);
+   let response,data;
+   try {
+    response=await fetch('/.netlify/functions/sync',{
+      method:'POST',headers:{'Content-Type':'application/json','X-Sync-Key':key},
+      body:JSON.stringify(rec),cache:'no-store',signal:control.signal
+    });
+    data=await response.json();
+   } finally {clearTimeout(timer)}
+   if(!response.ok||!data||data.ok!==true||data.registroId!==rec.registroId){
+      throw new Error((data&&data.error)||('Servidor respondió '+response.status));
+   }
+   const updated=pending().filter(x=>x.registroId!==rec.registroId);
+   localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(updated));
+   completed++;
+   statusPending('✓ '+completed+' entrenamiento'+(completed===1?'':'s')+' confirmado'+(completed===1?'':'s')+' en Sheets.');
+  }
+  statusPending(pending().length?'Sincronización parcial: faltan algunos registros.':'✓ Sincronización completa. Todos los pendientes están confirmados en Sheets.');
+ }catch(e){
+  const msg=e&&e.name==='AbortError'?'Tiempo de espera agotado':(e&&e.message)||'No se pudo conectar';
+  statusPending('⚠ '+msg+'. Los ejercicios no confirmados siguen guardados en este iPhone.');
+ }finally{syncing=false;$('sync-now').disabled=false;statusPending($('syncstatus').textContent)}
+}
+$('sync-now').onclick=syncNow;
+document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click',()=>{if(mode!=='done'||saved)return;if($('rep-prompt').style.display!=='none'&&!storeReps()){alert('Corrige las repeticiones antes de guardar.');return}saved=true;$('rep-prompt').style.display='none';b.classList.add('selected');const item={...cfg,repeticionesPorSerie:actualReps.slice(),semaforo:b.dataset.rating,fecha:new Date().toLocaleString('es-MX'),fechaISO:new Date().toISOString(),registroId:(self.crypto&&crypto.randomUUID?crypto.randomUUID():'local-'+Date.now()+'-'+Math.random().toString(36).slice(2))};const a=getHistory();a.unshift(item);try{localStorage.setItem('tempo-history',JSON.stringify(a.slice(0,1500)))}catch(e){}$('rating-status').textContent='Resultado: '+item.semaforo.toUpperCase();renderHistory();sendToSheet(item)}));
 $('export').onclick=()=>{const a=getHistory();if(!a.length){alert('Sin registros aún.');return}const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas'];const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo']);const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv='\uFEFF'+[header,...records].map(row=>row.map(esc).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='metronomo_historial.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 
 $('export-pending').onclick=()=>{
@@ -99,9 +162,11 @@ $('export-pending').onclick=()=>{
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=u;link.download='metronomo_pendientes.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),1200)
 };
 $('backup-info').onclick=()=>alert('Los datos locales pueden borrarse si eliminas la app, limpias los datos de Safari o el sistema libera almacenamiento. Exporta el CSV regularmente. Los entrenamientos de la V8 anteriores no se transfieren automáticamente a esta nueva dirección.');
-window.addEventListener('online',()=>{statusPending()});
+window.addEventListener('online',()=>{if(syncKey())syncNow();else statusPending()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&syncKey()&&pending().length)syncNow()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Servicio offline no instalado:',e)))}
 statusPending();
+if(navigator.onLine&&syncKey()&&pending().length)setTimeout(syncNow,1800);
 fields.forEach(id=>$(id).addEventListener('input',()=>{if(['idle','done'].includes(mode))reset()}));profileUI();reset();renderHistory();
 })();
 </script></body></html>
