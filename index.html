@@ -1,172 +1,1012 @@
 <!doctype html>
-<html lang="es"><head><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rey y Príncipe"><link rel="apple-touch-icon" href="./icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Metrónomo · Rey y Príncipe</title>
+<html lang="es"><head>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rey y Príncipe">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Metrónomo · Rey y Príncipe</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#101827;color:#f8fafc;margin:0;padding:17px}main{max-width:570px;margin:auto}h1{font-size:1.5rem;margin:8px 0 20px}.card{background:#1e293b;border-radius:16px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;color:#cbd5e1;font-size:.88rem}input,select{display:block;width:100%;font-size:1.1rem;padding:12px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:white;margin-top:5px}input:disabled,select:disabled{opacity:.6}button{border:0;border-radius:11px;padding:13px 15px;font-size:1rem;font-weight:700;cursor:pointer}button:disabled{opacity:.42}.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice button{background:#334155;color:#fff;border:2px solid #475569}.choice button.selected{background:#075985;border-color:#7dd3fc}.muted,.note{color:#aebed0;font-size:.86rem;line-height:1.5}.panel{text-align:center;background:linear-gradient(145deg,#1e293b,#172337);border:1px solid #293a53;border-radius:22px;padding:28px 18px 22px;margin:17px 0;box-shadow:0 8px 25px #070d192b}.phase{font-size:clamp(1.7rem,6vw,2.25rem);font-weight:850;letter-spacing:.025em}.clock{font-size:clamp(4.6rem,18vw,7rem);font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.055em;line-height:1.16;margin:15px 0 19px}.clock.countdown{font-size:clamp(3.5rem,15vw,5.5rem)}.bar{height:14px;border-radius:10px;background:#3a4c65;overflow:hidden;margin:20px 0 19px}.fill{width:0%;height:100%;background:#38bdf8;transition:width .09s linear}.elapsed{color:#32e5e3;font-size:clamp(1.25rem,5vw,1.75rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:16px}.setline{color:#d5dfeb;font-size:1.07rem;letter-spacing:.03em;margin-top:16px}.small-stage{font-size:.95rem;color:#9cbbd2;margin-top:4px}.actions{display:flex;gap:9px;flex-wrap:wrap}.primary{background:#38bdf8;color:#082f49}.secondary{background:#334155;color:white}.prompt{display:none;background:#23344b;border:1px solid #60a5fa;border-radius:17px;padding:17px;margin:14px 0}.prompt h2{font-size:1.15rem;margin:0 0 10px}.rep-controls{display:flex;justify-content:center;align-items:center;gap:16px;margin:16px 0}.rep-controls button{background:#475569;color:#fff;font-size:1.6rem;min-width:58px}.rep-controls input{width:102px;text-align:center;font-size:1.7rem;margin:0}.ratings{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ratings button{background:#334155;color:#fff;font-size:.83rem;padding:10px 4px}.ratings span{font-size:1.8rem;display:block}.ratings button.selected{outline:2px solid #e2e8f0}.history{font-size:.9rem;color:#cbd5e1}.history>div{padding:9px 0;border-bottom:1px solid #334155}a{color:#7dd3fc}
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#101827;color:#f8fafc;margin:0;padding:17px}
+main{max-width:570px;margin:auto}
+h1{font-size:1.5rem;margin:8px 0 20px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:#cbd5e1;font-size:.88rem}
+input,select{display:block;width:100%;font-size:1.1rem;padding:12px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:white;margin-top:5px}
+input:disabled,select:disabled{opacity:.6}
+button{border:0;border-radius:11px;padding:13px 15px;font-size:1rem;font-weight:700;cursor:pointer}
+button:disabled{opacity:.42}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice button{background:#334155;color:#fff;border:2px solid #475569}
+.choice button.selected{background:#075985;border-color:#7dd3fc}
+.muted,.note{color:#aebed0;font-size:.86rem;line-height:1.5}
+.panel{text-align:center;background:linear-gradient(145deg,#1e293b,#172337);border:1px solid #293a53;border-radius:22px;padding:28px 18px 22px;margin:17px 0;box-shadow:0 8px 25px #070d192b}
+.phase{font-size:clamp(1.7rem,6vw,2.25rem);font-weight:850;letter-spacing:.025em}
+.clock{font-size:clamp(4.6rem,18vw,7rem);font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.055em;line-height:1.16;margin:15px 0 19px}
+.clock.countdown{font-size:clamp(3.5rem,15vw,5.5rem)}
+.bar{height:14px;border-radius:10px;background:#3a4c65;overflow:hidden;margin:20px 0 19px}
+.fill{width:0%;height:100%;background:#38bdf8;transition:width .09s linear}
+.elapsed{color:#32e5e3;font-size:clamp(1.25rem,5vw,1.75rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:16px}
+.setline{color:#d5dfeb;font-size:1.07rem;letter-spacing:.03em;margin-top:16px}
+.small-stage{font-size:.95rem;color:#9cbbd2;margin-top:4px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.primary{background:#38bdf8;color:#082f49}
+.secondary{background:#334155;color:white}
+.prompt{display:none;background:#23344b;border:1px solid #60a5fa;border-radius:17px;padding:17px;margin:14px 0}
+.prompt h2{font-size:1.15rem;margin:0 0 10px}
+.rep-controls{display:flex;justify-content:center;align-items:center;gap:16px;margin:16px 0}
+.rep-controls button{background:#475569;color:#fff;font-size:1.6rem;min-width:58px}
+.rep-controls input{width:102px;text-align:center;font-size:1.7rem;margin:0}
+.ratings{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ratings button{background:#334155;color:#fff;font-size:.83rem;padding:10px 4px}
+.ratings span{font-size:1.8rem;display:block}
+.ratings button.selected{outline:2px solid #e2e8f0}
+.history{font-size:.9rem;color:#cbd5e1}
+.history>div{padding:9px 0;border-bottom:1px solid #334155}
+a{color:#7dd3fc}
+
+/* ── V11: Navigation ── */
+.tab-bar{display:flex;gap:4px;background:#0f172a;border-radius:14px;padding:4px;margin-bottom:16px;border:1px solid #334155}
+.tab{flex:1;padding:11px 8px;border-radius:11px;background:transparent;color:#94a3b8;font-weight:700;font-size:.95rem;transition:background .2s,color .2s;text-align:center}
+.tab.active{background:#334155;color:#f8fafc}
+.view{display:none}.view.active{display:block}
+
+/* ── V11: Version badge ── */
+.version-badge{display:inline-block;background:#334155;color:#94a3b8;font-size:.72rem;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;font-weight:600;letter-spacing:.04em}
+
+/* ── V11: Routine indicator ── */
+.routine-indicator{background:linear-gradient(135deg,#1e3a5f,#172337);border:1px solid #38bdf8;border-radius:14px;padding:12px 16px;margin:0 0 14px;text-align:center;font-weight:700;color:#7dd3fc;font-size:.95rem}
+.routine-indicator .ri-sub{font-size:.85rem;color:#94a3b8;margin-top:4px;font-weight:400}
+
+/* ── V11: Routine editor ── */
+.exercise-item{border-left:3px solid #38bdf8}
+.ex-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ex-actions{display:flex;gap:6px}
+.ex-actions button{background:#475569;color:#fff;padding:6px 10px;font-size:.85rem;min-width:auto;border-radius:8px}
+.ex-actions .danger{background:#7f1d1d}
+.routine-card strong{font-size:1.1rem}
 </style></head><body><main>
-<h1>🏋️ Metrónomo de entrenamiento</h1>
-<section class="card"><strong>👑 ¿Quién entrena?</strong><div class="choice" style="margin-top:11px"><button data-profile="Rey" type="button">👑 Rey</button><button data-profile="Príncipe" type="button">🤴 Príncipe</button></div><p class="muted" id="profile-caption"></p></section>
-<section class="card"><div class="grid"><label>Ejercicio<input id="exercise" value="Sentadilla"></label><label>Peso<input id="weight" type="number" value="60" min="0" step="0.5"></label><label>Unidad de peso<select id="unit"><option value="kg">Kilogramos (kg)</option><option value="lb">Libras (lb)</option></select></label><label>Repeticiones programadas<input id="reps" type="number" value="8" min="1" max="999" step="1"></label><label><span id="down-label">Abajo (s)</span><input id="down" type="number" value="3" min="0.5" step="0.5"></label><label><span id="up-label">Arriba (s)</span><input id="up" type="number" value="1" min="0.5" step="0.5"></label><label>Etiquetas de movimiento<select id="labels"><option value="arriba-abajo">Arriba / Abajo</option><option value="jala-libera">Jala / Libera</option><option value="empuja-libera">Empuja / Libera</option></select></label><label>Series<input id="sets" type="number" value="3" min="1" max="99" step="1"></label><label>Descanso (s)<input id="rest" type="number" value="80" min="0" step="1"></label><label>Preparación inicial (s)<input id="prep" type="number" value="15" min="0" step="1"></label></div></section>
-<section class="panel" aria-label="Indicadores de entrenamiento"><div class="phase" id="phase">LISTO</div><div class="clock" id="clock" aria-live="off">0 / 8</div><div class="bar" role="progressbar" aria-label="Progreso de la fase"><div class="fill" id="fill"></div></div><div class="elapsed" id="elapsed">Tiempo transcurrido: 00:00</div><div class="setline" id="meta">Serie 0 / 3</div><div class="small-stage" id="stage-note"></div></section>
+
+<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V11</span></h1>
+
+<!-- ═══ Tab Navigation ═══ -->
+<nav class="tab-bar">
+<button class="tab active" data-view="metronome" type="button">🏋️ Metrónomo</button>
+<button class="tab" data-view="routines" type="button">📋 Rutinas</button>
+</nav>
+
+<!-- ══════════════════════════════════════ -->
+<!-- VIEW: METRÓNOMO                        -->
+<!-- ══════════════════════════════════════ -->
+<div id="view-metronome" class="view active">
+
+<!-- Routine progress indicator (hidden when not in routine) -->
+<div id="routine-indicator" class="routine-indicator" style="display:none">
+📋 <span id="ri-name"></span> · Ejercicio <span id="ri-progress"></span>
+<div class="ri-sub" id="ri-current"></div>
+</div>
+
+<!-- Profile selector -->
+<section class="card"><strong>👑 ¿Quién entrena?</strong>
+<div class="choice" style="margin-top:11px">
+<button data-profile="Rey" type="button">👑 Rey</button>
+<button data-profile="Príncipe" type="button">🤴 Príncipe</button>
+</div>
+<p class="muted" id="profile-caption"></p>
+</section>
+
+<!-- Exercise config -->
+<section class="card"><div class="grid">
+<label>Ejercicio<input id="exercise" value="Sentadilla"></label>
+<label>Peso<input id="weight" type="number" value="60" min="0" step="0.5"></label>
+<label>Unidad de peso<select id="unit"><option value="kg">Kilogramos (kg)</option><option value="lb">Libras (lb)</option></select></label>
+<label>Repeticiones programadas<input id="reps" type="number" value="8" min="1" max="999" step="1"></label>
+<label><span id="down-label">Abajo (s)</span><input id="down" type="number" value="3" min="0.5" step="0.5"></label>
+<label><span id="up-label">Arriba (s)</span><input id="up" type="number" value="1" min="0.5" step="0.5"></label>
+<label>Etiquetas de movimiento<select id="labels"><option value="arriba-abajo">Arriba / Abajo</option><option value="jala-libera">Jala / Libera</option><option value="empuja-libera">Empuja / Libera</option></select></label>
+<label>Series<input id="sets" type="number" value="3" min="1" max="99" step="1"></label>
+<label>Descanso (s)<input id="rest" type="number" value="80" min="0" step="1"></label>
+<label>Preparación inicial (s)<input id="prep" type="number" value="15" min="0" step="1"></label>
+<label>Recuperación al terminar (s)<input id="recovery" type="number" value="120" min="0" step="1"></label>
+</div></section>
+
+<!-- Metronome panel -->
+<section class="panel" aria-label="Indicadores de entrenamiento">
+<div class="phase" id="phase">LISTO</div>
+<div class="clock" id="clock" aria-live="off">0 / 8</div>
+<div class="bar" role="progressbar" aria-label="Progreso de la fase"><div class="fill" id="fill"></div></div>
+<div class="elapsed" id="elapsed">Tiempo transcurrido: 00:00</div>
+<div class="setline" id="meta">Serie 0 / 3</div>
+<div class="small-stage" id="stage-note"></div>
+</section>
+
 <p class="note" id="awake-status">Pantalla: pendiente de iniciar.</p>
-<div class="actions"><button class="primary" id="start">▶ Iniciar</button><button class="secondary" id="pause" disabled>Pausar</button><button class="secondary" id="reset">Reiniciar</button></div>
-<section class="prompt" id="rep-prompt"><h2>✅ Serie <span id="series-number"></span> terminada</h2><p class="muted">¿Cuántas repeticiones completaste? El descanso ya está corriendo. Si no cambias nada, se considera la serie completa.</p><div class="rep-controls"><button id="minus" type="button" aria-label="Restar repetición">−</button><input id="actual" type="number" min="0" max="999" step="1" inputmode="numeric"><button id="plus" type="button" aria-label="Sumar repetición">+</button></div><button id="confirm" class="primary" style="width:100%">Guardar repeticiones</button><p id="prompt-note" class="note"></p></section>
-<section class="prompt" id="rating"><h2>¿Cómo sentiste el ejercicio?</h2><p id="rating-context" class="muted"></p><div class="ratings"><button data-rating="verde"><span>🟢</span>Sin problemas</button><button data-rating="amarillo"><span>🟡</span>Con dificultad</button><button data-rating="rojo"><span>🔴</span>No completé</button></div><p id="rating-status" class="muted"></p></section>
-<section class="card"><h3>Sincronización · Google Sheets</h3>
+
+<!-- Action buttons -->
+<div class="actions">
+<button class="primary" id="start">▶ Iniciar</button>
+<button class="secondary" id="pause" disabled>Pausar</button>
+<button class="secondary" id="reset">Reiniciar</button>
+<button class="secondary" id="skip-exercise" style="display:none">⏭ Saltar ejercicio</button>
+</div>
+
+<!-- Rep prompt -->
+<section class="prompt" id="rep-prompt">
+<h2>✅ Serie <span id="series-number"></span> terminada</h2>
+<p class="muted">¿Cuántas repeticiones completaste? El descanso ya está corriendo. Si no cambias nada, se considera la serie completa.</p>
+<div class="rep-controls">
+<button id="minus" type="button" aria-label="Restar repetición">−</button>
+<input id="actual" type="number" min="0" max="999" step="1" inputmode="numeric">
+<button id="plus" type="button" aria-label="Sumar repetición">+</button>
+</div>
+<button id="confirm" class="primary" style="width:100%">Guardar repeticiones</button>
+<p id="prompt-note" class="note"></p>
+</section>
+
+<!-- Rating prompt -->
+<section class="prompt" id="rating">
+<h2>¿Cómo sentiste el ejercicio?</h2>
+<p id="rating-context" class="muted"></p>
+<div class="ratings">
+<button data-rating="verde"><span>🟢</span>Sin problemas</button>
+<button data-rating="amarillo"><span>🟡</span>Con dificultad</button>
+<button data-rating="rojo"><span>🔴</span>No completé</button>
+</div>
+<p id="rating-status" class="muted"></p>
+</section>
+
+<!-- Sync -->
+<section class="card">
+<h3>Sincronización · Google Sheets</h3>
 <p class="note">El metrónomo funciona sin Internet. Al recuperar la conexión, intenta sincronizar los ejercicios pendientes con la bitácora de Rey y Príncipe. Solo los elimina de pendientes después de recibir confirmación del servidor.</p>
 <label>Clave de sincronización (configurada por ti en Netlify)
 <input id="sync-key" type="password" autocomplete="off" placeholder="Introduce tu clave privada" /></label>
-<div class="actions" style="margin-top:10px"><button id="save-sync-key" class="secondary" type="button">Guardar clave</button><button id="sync-now" class="primary" type="button">Sincronizar ahora</button></div>
+<div class="actions" style="margin-top:10px">
+<button id="save-sync-key" class="secondary" type="button">Guardar clave</button>
+<button id="sync-now" class="primary" type="button">Sincronizar ahora</button>
+</div>
 <p id="syncstatus" class="note" aria-live="polite">Sincronización pendiente de configurar.</p>
 <p id="pending-count" class="note">0 entrenamientos pendientes.</p>
-<div class="actions"><button id="export" class="secondary" type="button">Exportar historial CSV</button><button id="export-pending" class="secondary" type="button">Exportar pendientes CSV</button><button id="backup-info" class="secondary" type="button">Cómo proteger mis datos</button></div>
-<p><a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1aqOPVEAzeVzFCtVSLHxS-_v6IL0lgs3PfAqotyOUAU0/edit">Abrir Google Sheets</a></p></section>
-<section class="card history" id="history"></section><p class="note">Versión V10 offline con sincronización. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+<div class="actions">
+<button id="export" class="secondary" type="button">Exportar historial CSV</button>
+<button id="export-pending" class="secondary" type="button">Exportar pendientes CSV</button>
+<button id="backup-info" class="secondary" type="button">Cómo proteger mis datos</button>
+</div>
+<p><a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1aqOPVEAzeVzFCtVSLHxS-_v6IL0lgs3PfAqotyOUAU0/edit">Abrir Google Sheets</a></p>
+</section>
+
+<!-- History -->
+<section class="card history" id="history"></section>
+
+</div><!-- /view-metronome -->
+
+<!-- ══════════════════════════════════════ -->
+<!-- VIEW: RUTINAS                          -->
+<!-- ══════════════════════════════════════ -->
+<div id="view-routines" class="view">
+
+<!-- Routine list -->
+<div id="routine-list">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="margin:0;font-size:1.2rem">📋 Mis Rutinas</h2>
+<button class="primary" id="new-routine" type="button" style="padding:10px 16px;font-size:.9rem">+ Nueva</button>
+</div>
+<div id="routines-container"></div>
+<p class="note" id="no-routines">No tienes rutinas guardadas. Crea una para planificar tus entrenamientos del día.</p>
+</div>
+
+<!-- Routine editor -->
+<div id="routine-editor" style="display:none">
+<div class="card">
+<h2 id="editor-title" style="margin:0 0 14px;font-size:1.15rem">Nueva rutina</h2>
+<div class="grid">
+<label>Nombre de la rutina<input id="routine-name-input" placeholder="Ej: Día de pierna"></label>
+<label>Recuperación entre ejercicios (s)<input id="routine-recovery" type="number" value="120" min="0" step="1"></label>
+</div>
+</div>
+<div id="exercises-container"></div>
+<div class="actions" style="margin:14px 0">
+<button class="secondary" id="add-exercise" type="button" style="width:100%">+ Agregar ejercicio</button>
+</div>
+<div class="actions">
+<button class="primary" id="save-routine" type="button">💾 Guardar rutina</button>
+<button class="secondary" id="cancel-routine" type="button">Cancelar</button>
+</div>
+</div>
+
+</div><!-- /view-routines -->
+
+<p class="note">Versión V11 offline con sincronización y rutinas. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al calificar un ejercicio arranca el tiempo de recuperación (pon 0 para desactivarlo); durante la recuperación puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+
 </main><script>
 (()=>{
-'use strict';const $=id=>document.getElementById(id);const fields=['exercise','weight','unit','reps','down','up','labels','sets','rest','prep'];const phaseLabels={'arriba-abajo':{down:'ABAJO',up:'ARRIBA'},'jala-libera':{down:'LIBERA',up:'JALA'},'empuja-libera':{down:'LIBERA',up:'EMPUJA'}};let activeProfile=localStorage.getItem('tempo-active-profile')||'Rey';let cfg=null,mode='idle',stage=null,deadline=0,remaining=0,raf=0,lastSecond=-1,ctx=null,wakeLock=null,series=0,rep=0,actualReps=[],saved=false,startedAt=0,pausedAt=0,totalPaused=0;
-function profileUI(){document.querySelectorAll('[data-profile]').forEach(b=>{b.classList.toggle('selected',b.dataset.profile===activeProfile);b.setAttribute('aria-pressed',String(b.dataset.profile===activeProfile))});$('profile-caption').textContent='Perfil seleccionado: '+activeProfile}
-document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>{if(!['idle','done'].includes(mode))return;activeProfile=b.dataset.profile;localStorage.setItem('tempo-active-profile',activeProfile);profileUI();renderHistory()}));
-function val(id,min){const n=Number($(id).value);return Number.isFinite(n)?Math.max(min,n):min}function read(){return{perfil:activeProfile,ejercicio:$('exercise').value.trim()||'Ejercicio',peso:val('weight',0),unidad:$('unit').value,repeticiones:Math.floor(val('reps',1)),series:Math.floor(val('sets',1)),bajada:val('down',.5),subida:val('up',.5),descanso:val('rest',0),preparacion:val('prep',0),etiquetas:$('labels').value}}
-function unlockAudio(){try{if(!ctx||ctx.state==='closed')ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch(e){}}
-function tone(freq,duration=0.13,when=0,volume=.2,type='sine'){if(!ctx)return;try{const t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.025)}catch(e){}}
-function beep(kind){unlockAudio();const f={prep:1100,rest:1100,down:520,up:850,done:1350};tone(f[kind]||700,.14,0,.2,kind==='rest'||kind==='prep'?'triangle':'sine')}
+'use strict';
+
+/* ═══════════════════════════════════════ */
+/* VERSION                                 */
+/* ═══════════════════════════════════════ */
+const APP_VERSION='V11';
+document.getElementById('version-badge').textContent=APP_VERSION;
+
+/* ═══════════════════════════════════════ */
+/* DOM HELPERS & STATE                     */
+/* ═══════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const fields=['exercise','weight','unit','reps','down','up','labels','sets','rest','prep','recovery'];
+const phaseLabels={
+  'arriba-abajo':{down:'ABAJO',up:'ARRIBA'},
+  'jala-libera':{down:'LIBERA',up:'JALA'},
+  'empuja-libera':{down:'LIBERA',up:'EMPUJA'}
+};
+function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+let activeProfile=localStorage.getItem('tempo-active-profile')||'Rey';
+let cfg=null,mode='idle',stage=null,deadline=0,remaining=0,raf=0,lastSecond=-1;
+let ctx=null,wakeLock=null;
+let series=0,rep=0,actualReps=[],saved=false;
+let startedAt=0,pausedAt=0,totalPaused=0;
+
+// V11: Routine state
+let activeRoutine=null;   // routine object during execution
+let routineIndex=0;       // current exercise index in routine
+let editingRoutineId=null; // id of routine being edited (null=new)
+// True while the recovery countdown runs outside of a routine
+const standaloneRecovery=()=>stage==='recovery'&&!activeRoutine&&['running','paused'].includes(mode);
+
+/* ═══════════════════════════════════════ */
+/* NAVIGATION                              */
+/* ═══════════════════════════════════════ */
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $('view-'+name).classList.add('active');
+  document.querySelector('[data-view="'+name+'"]').classList.add('active');
+}
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>switchView(btn.dataset.view));
+});
+
+/* ═══════════════════════════════════════ */
+/* PROFILE                                 */
+/* ═══════════════════════════════════════ */
+function profileUI(){
+  document.querySelectorAll('[data-profile]').forEach(b=>{
+    b.classList.toggle('selected',b.dataset.profile===activeProfile);
+    b.setAttribute('aria-pressed',String(b.dataset.profile===activeProfile));
+  });
+  $('profile-caption').textContent='Perfil seleccionado: '+activeProfile;
+}
+document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>{
+  if(!['idle','done'].includes(mode)&&!standaloneRecovery())return;
+  activeProfile=b.dataset.profile;
+  localStorage.setItem('tempo-active-profile',activeProfile);
+  profileUI();renderHistory();
+}));
+
+/* ═══════════════════════════════════════ */
+/* FORM READING                            */
+/* ═══════════════════════════════════════ */
+function val(id,min){const n=Number($(id).value);return Number.isFinite(n)?Math.max(min,n):min}
+function read(){return{
+  perfil:activeProfile,
+  ejercicio:$('exercise').value.trim()||'Ejercicio',
+  peso:val('weight',0),unidad:$('unit').value,
+  repeticiones:Math.floor(val('reps',1)),
+  series:Math.floor(val('sets',1)),
+  bajada:val('down',.5),subida:val('up',.5),
+  descanso:val('rest',0),preparacion:val('prep',0),
+  recuperacion:Math.floor(val('recovery',0)),
+  etiquetas:$('labels').value
+}}
+
+/* ═══════════════════════════════════════ */
+/* AUDIO                                   */
+/* ═══════════════════════════════════════ */
+function unlockAudio(){
+  try{
+    if(!ctx||ctx.state==='closed')ctx=new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  }catch(e){}
+}
+function tone(freq,duration=0.13,when=0,volume=.2,type='sine'){
+  if(!ctx)return;
+  try{
+    const t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(volume,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.025);
+  }catch(e){}
+}
+function beep(kind){
+  unlockAudio();
+  const f={prep:1100,rest:1100,recovery:1100,down:520,up:850,done:1350};
+  tone(f[kind]||700,.14,0,.2,(kind==='rest'||kind==='prep'||kind==='recovery')?'triangle':'sine');
+}
 function seriesEndSound(){unlockAudio();tone(1050,.16,0,.23);tone(1380,.20,.19,.24);tone(1750,.35,.42,.25)}
-async function keepAwake(){if(!('wakeLock' in navigator)){$('awake-status').textContent='⚠️ Safari no permite mantener la pantalla encendida. Puedes ajustar temporalmente el bloqueo automático.';return}try{if(wakeLock)return;wakeLock=await navigator.wakeLock.request('screen');$('awake-status').textContent='☀️ Pantalla activa';wakeLock.addEventListener('release',()=>{wakeLock=null;$('awake-status').textContent='⚠️ Protección de pantalla desactivada'})}catch(e){$('awake-status').textContent='⚠️ No se pudo mantener la pantalla activa.'}}
+
+/* ═══════════════════════════════════════ */
+/* WAKE LOCK                               */
+/* ═══════════════════════════════════════ */
+async function keepAwake(){
+  if(!('wakeLock' in navigator)){
+    $('awake-status').textContent='⚠️ Safari no permite mantener la pantalla encendida. Puedes ajustar temporalmente el bloqueo automático.';return;
+  }
+  try{
+    if(wakeLock)return;
+    wakeLock=await navigator.wakeLock.request('screen');
+    $('awake-status').textContent='☀️ Pantalla activa';
+    wakeLock.addEventListener('release',()=>{wakeLock=null;$('awake-status').textContent='⚠️ Protección de pantalla desactivada'});
+  }catch(e){$('awake-status').textContent='⚠️ No se pudo mantener la pantalla activa.'}
+}
 function releaseAwake(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mode==='running'&&!wakeLock)keepAwake();if(mode==='running')unlockAudio();}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    if(mode==='running'&&!wakeLock)keepAwake();
+    if(mode==='running')unlockAudio();
+  }
+});
+
+/* ═══════════════════════════════════════ */
+/* TIMER DISPLAY                           */
+/* ═══════════════════════════════════════ */
 function formatTime(seconds){const s=Math.max(0,Math.floor(seconds));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function elapsedSeconds(){if(!startedAt)return 0;const now=pausedAt||performance.now();return Math.max(0,(now-startedAt-totalPaused)/1000)}
+
 function panel(name,seconds,progress,subtitle,color='#38bdf8'){
- $('phase').textContent=name;
- const exercising=(stage==='down'||stage==='up')&&['running','paused'].includes(mode);
- $('clock').textContent=exercising?`${rep} / ${cfg.repeticiones}`:((stage==='rest'||stage==='prep')&&mode==='running'?formatTime(Math.ceil(seconds)):mode==='confirm'?`${rep} / ${cfg.repeticiones}`:mode==='done'?`${actualReps.reduce((a,b)=>a+b,0)} reps`:`0 / ${cfg?cfg.repeticiones:read().repeticiones}`);
- $('clock').classList.toggle('countdown',!exercising);
- $('meta').textContent=mode==='idle'?`Serie 0 / ${read().series}`:`Serie ${series} / ${cfg.series}`;
- $('stage-note').textContent=mode==='done'?subtitle:mode==='confirm'?'Confirma las repeticiones reales':(stage==='rest'?'Próxima serie al terminar el descanso':stage==='prep'?'Preparación para empezar':'');
- $('elapsed').textContent='Tiempo transcurrido: '+formatTime(elapsedSeconds());
- $('fill').style.width=Math.max(0,Math.min(100,progress*100))+'%';$('fill').style.background=color;
- $('fill').parentElement.setAttribute('aria-valuenow',String(Math.round(Math.max(0,Math.min(100,progress*100)))));
+  $('phase').textContent=name;
+  const exercising=(stage==='down'||stage==='up')&&['running','paused'].includes(mode);
+  const isCountdown=(stage==='rest'||stage==='prep'||stage==='recovery')&&mode==='running';
+
+  if(exercising) $('clock').textContent=`${rep} / ${cfg.repeticiones}`;
+  else if(isCountdown) $('clock').textContent=formatTime(Math.ceil(seconds));
+  else if(mode==='done') $('clock').textContent=`${actualReps.reduce((a,b)=>a+b,0)} reps`;
+  else $('clock').textContent=`0 / ${cfg?cfg.repeticiones:read().repeticiones}`;
+
+  $('clock').classList.toggle('countdown',!exercising);
+
+  // Meta line
+  if(stage==='recovery'&&activeRoutine){
+    $('meta').textContent=`Ejercicio ${routineIndex+1} / ${activeRoutine.ejercicios.length}`;
+  }else if(stage==='recovery'&&cfg){
+    $('meta').textContent=`✓ ${cfg.ejercicio} terminado`;
+  }else if(mode==='idle'){
+    $('meta').textContent=`Serie 0 / ${read().series}`;
+  }else{
+    $('meta').textContent=`Serie ${series} / ${cfg.series}`;
+  }
+
+  // Stage note
+  let stageNote='';
+  if(mode==='done') stageNote=subtitle;
+  else if(stage==='recovery'&&activeRoutine){
+    const next=activeRoutine.ejercicios[routineIndex+1];
+    stageNote=next?'Siguiente: '+next.ejercicio+' · '+next.peso+' '+next.unidad:'';
+  }else if(stage==='recovery'){
+    stageNote='Configura el siguiente ejercicio · Iniciar para empezar ya';
+  }else if(mode==='confirm') stageNote='Confirma las repeticiones reales';
+  else if(stage==='rest') stageNote='Próxima serie al terminar el descanso';
+  else if(stage==='prep') stageNote='Preparación para empezar';
+
+  $('stage-note').textContent=stageNote;
+  $('elapsed').textContent='Tiempo transcurrido: '+formatTime(elapsedSeconds());
+  $('fill').style.width=Math.max(0,Math.min(100,progress*100))+'%';
+  $('fill').style.background=color;
+  $('fill').parentElement.setAttribute('aria-valuenow',String(Math.round(Math.max(0,Math.min(100,progress*100)))));
 }
-function begin(kind,duration){stage=kind;remaining=duration;deadline=performance.now()+duration*1000;lastSecond=-1;mode='running';$('pause').disabled=false;$('pause').textContent='Pausar';if(kind==='down'||kind==='up')beep(kind);tick()}
-function startSet(){ $('rep-prompt').style.display='none'; series++;rep=1;begin('down',cfg.bajada)}
-function completeStage(){if(stage==='prep'){startSet();return}if(stage==='rest'){startSet();return}if(stage==='down'){begin('up',cfg.subida);return}if(stage==='up'){if(rep<cfg.repeticiones){rep++;begin('down',cfg.bajada)}else{endSet()}return}}
-function tick(){if(mode!=='running')return;let ms=deadline-performance.now();let sec=Math.max(0,ms/1000);if(ms<=0){completeStage();return}const names={prep:'PREPÁRATE',rest:'DESCANSO',down:(phaseLabels[cfg.etiquetas]||phaseLabels['arriba-abajo']).down,up:(phaseLabels[cfg.etiquetas]||phaseLabels['arriba-abajo']).up};const duration=stage==='prep'?cfg.preparacion:stage==='rest'?cfg.descanso:stage==='down'?cfg.bajada:cfg.subida;panel(names[stage],sec,1-sec/duration,`Serie ${series}/${cfg.series} · Repetición ${rep||0}/${cfg.repeticiones}`,stage==='up'?'#4ade80':stage==='prep'||stage==='rest'?'#fbbf24':'#38bdf8');const currentSec=Math.ceil(sec);if((stage==='prep'||stage==='rest')&&sec<=15&&currentSec!==lastSecond){beep(stage)}lastSecond=currentSec;raf=requestAnimationFrame(tick)}
+
+/* ═══════════════════════════════════════ */
+/* TIMER ENGINE                            */
+/* ═══════════════════════════════════════ */
+function begin(kind,duration){
+  stage=kind;remaining=duration;deadline=performance.now()+duration*1000;
+  lastSecond=-1;mode='running';
+  $('pause').disabled=false;$('pause').textContent='Pausar';
+  if(kind==='down'||kind==='up')beep(kind);
+  tick();
+}
+
+function startSet(){
+  $('rep-prompt').style.display='none';
+  series++;rep=1;begin('down',cfg.bajada);
+}
+
+function completeStage(){
+  if(stage==='prep'){startSet();return}
+  if(stage==='rest'){startSet();return}
+  if(stage==='recovery'){if(activeRoutine)advanceRoutine();else endStandaloneRecovery();return}
+  if(stage==='down'){begin('up',cfg.subida);return}
+  if(stage==='up'){
+    if(rep<cfg.repeticiones){rep++;begin('down',cfg.bajada)}
+    else{endSet()}
+    return;
+  }
+}
+
+function tick(){
+  if(mode!=='running')return;
+  let ms=deadline-performance.now();
+  let sec=Math.max(0,ms/1000);
+  if(ms<=0){completeStage();return}
+
+  const names={
+    prep:'PREPÁRATE',rest:'DESCANSO',recovery:'RECUPERACIÓN',
+    down:(phaseLabels[cfg.etiquetas]||phaseLabels['arriba-abajo']).down,
+    up:(phaseLabels[cfg.etiquetas]||phaseLabels['arriba-abajo']).up
+  };
+  const duration=stage==='prep'?cfg.preparacion
+    :stage==='rest'?cfg.descanso
+    :stage==='recovery'?(activeRoutine?activeRoutine.recuperacion:cfg.recuperacion)
+    :stage==='down'?cfg.bajada:cfg.subida;
+  const color=stage==='up'?'#4ade80'
+    :stage==='recovery'?'#f97316'
+    :(stage==='prep'||stage==='rest')?'#fbbf24':'#38bdf8';
+
+  panel(names[stage],sec,1-sec/duration,
+    `Serie ${series}/${cfg.series} · Rep ${rep||0}/${cfg.repeticiones}`,color);
+
+  const currentSec=Math.ceil(sec);
+  if((stage==='prep'||stage==='rest'||stage==='recovery')&&sec<=15&&currentSec!==lastSecond){beep(stage)}
+  lastSecond=currentSec;
+  raf=requestAnimationFrame(tick);
+}
+
+/* ═══════════════════════════════════════ */
+/* SET COMPLETION                          */
+/* ═══════════════════════════════════════ */
 function storeReps(){
- if(!cfg||series<1||series>cfg.series)return false;
- const n=Number($('actual').value);
- if(!Number.isInteger(n)||n<0||n>999)return false;
- actualReps[series-1]=n;
- return true;
+  if(!cfg||series<1||series>cfg.series)return false;
+  const n=Number($('actual').value);
+  if(!Number.isInteger(n)||n<0||n>999)return false;
+  actualReps[series-1]=n;return true;
 }
+
 function endSet(){
- cancelAnimationFrame(raf);
- seriesEndSound();
- // Valor predeterminado: todas las repeticiones programadas, aun sin interacción.
- actualReps[series-1]=cfg.repeticiones;
- $('series-number').textContent=series;
- $('actual').value=cfg.repeticiones;
- $('rep-prompt').style.display='block';
- $('prompt-note').textContent=series<cfg.series
-   ?'El descanso comenzó. Puedes modificar las reps sin detener el reloj.'
-   :'Última serie. Puedes corregir las reps antes de elegir el semáforo.';
- if(series>=cfg.series){finish();return}
- if(cfg.descanso>0){begin('rest',cfg.descanso)}else{startSet()}
+  cancelAnimationFrame(raf);
+  seriesEndSound();
+  actualReps[series-1]=cfg.repeticiones;
+  $('series-number').textContent=series;
+  $('actual').value=cfg.repeticiones;
+  $('rep-prompt').style.display='block';
+  $('prompt-note').textContent=series<cfg.series
+    ?'El descanso comenzó. Puedes modificar las reps sin detener el reloj.'
+    :'Última serie. Puedes corregir las reps antes de elegir el semáforo.';
+  if(series>=cfg.series){finish();return}
+  if(cfg.descanso>0){begin('rest',cfg.descanso)}else{startSet()}
 }
-$('minus').onclick=()=>{ $('actual').value=Math.max(0,Math.floor(Number($('actual').value)||0)-1);storeReps(); };
-$('plus').onclick=()=>{ $('actual').value=Math.min(999,Math.floor(Number($('actual').value)||0)+1);storeReps(); };
+
+function finish(){
+  mode='done';cancelAnimationFrame(raf);releaseAwake();beep('done');
+  const doneTitle=activeRoutine
+    ?`EJERCICIO ${routineIndex+1}/${activeRoutine.ejercicios.length} TERMINADO`
+    :'¡ENTRENAMIENTO TERMINADO!';
+  panel(doneTitle,0,1,
+    `Reps reales: ${actualReps.reduce((a,b)=>a+b,0)} · ${cfg.series} series`,'#4ade80');
+
+  if(!activeRoutine)$('start').disabled=false;
+  $('pause').disabled=true;
+  if(!activeRoutine){
+    fields.forEach(id=>$(id).disabled=false);
+    document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
+  }
+  $('rating').style.display='block';
+  $('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`;
+  $('rating-status').textContent='Selecciona un color para guardar el entrenamiento.';
+}
+
+// Recovery finished outside a routine: back to an editable "done" state
+function endStandaloneRecovery(){
+  cancelAnimationFrame(raf);releaseAwake();beep('done');
+  mode='done';stage=null;
+  $('pause').disabled=true;$('pause').textContent='Pausar';
+  panel('¡A POR EL SIGUIENTE!',0,1,'Recuperación terminada. Configura el siguiente ejercicio y pulsa Iniciar.','#4ade80');
+}
+
+/* ═══════════════════════════════════════ */
+/* REP PROMPT HANDLERS                     */
+/* ═══════════════════════════════════════ */
+$('minus').onclick=()=>{$('actual').value=Math.max(0,Math.floor(Number($('actual').value)||0)-1);storeReps()};
+$('plus').onclick=()=>{$('actual').value=Math.min(999,Math.floor(Number($('actual').value)||0)+1);storeReps()};
 $('actual').addEventListener('input',()=>{if(storeReps())$('prompt-note').textContent='Repeticiones actualizadas. El reloj sigue corriendo.'});
 $('confirm').onclick=()=>{
- if(!storeReps()){alert('Introduce un número entero de 0 a 999.');return}
- $('prompt-note').textContent='✓ Serie '+series+' guardada: '+actualReps[series-1]+' repeticiones. El reloj sigue corriendo.';
- // Se oculta solo si el descanso continúa; la confirmación nunca activa el temporizador.
- if(mode==='running'&&stage==='rest')$('rep-prompt').style.display='none';
- if(mode==='done'){$('rep-prompt').style.display='none';$('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`}
+  if(!storeReps()){alert('Introduce un número entero de 0 a 999.');return}
+  $('prompt-note').textContent='✓ Serie '+series+' guardada: '+actualReps[series-1]+' repeticiones. El reloj sigue corriendo.';
+  if(mode==='running'&&stage==='rest')$('rep-prompt').style.display='none';
+  if(mode==='done'){$('rep-prompt').style.display='none';$('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`}
 };
-function finish(){mode='done';cancelAnimationFrame(raf);releaseAwake();beep('done');panel('¡ENTRENAMIENTO TERMINADO!',0,1,`Reps reales: ${actualReps.reduce((a,b)=>a+b,0)} · ${cfg.series} series`,'#4ade80');$('start').disabled=false;$('pause').disabled=true;fields.forEach(id=>$(id).disabled=false);document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);$('rating').style.display='block';$('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`;$('rating-status').textContent='Selecciona un color para guardar el entrenamiento.'}
-function refreshPhaseLabels(){const pair=phaseLabels[$('labels').value]||phaseLabels['arriba-abajo'];$('down-label').textContent=pair.down.charAt(0)+pair.down.slice(1).toLowerCase()+' (s)';$('up-label').textContent=pair.up.charAt(0)+pair.up.slice(1).toLowerCase()+' (s)'}
-function reset(){cancelAnimationFrame(raf);releaseAwake();mode='idle';stage=null;series=0;rep=0;actualReps=[];saved=false;lastSecond=-1;startedAt=0;pausedAt=0;totalPaused=0;fields.forEach(id=>$(id).disabled=false);document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pausar';$('rep-prompt').style.display='none';$('rating').style.display='none';refreshPhaseLabels();const c=read();panel('LISTO',c.preparacion,0,`Serie 0/${c.series} · Repetición 0/${c.repeticiones}`)}
-$('start').onclick=()=>{if(!['idle','done'].includes(mode))return;if(ctx){try{ctx.close();}catch(e){}}ctx=null;unlockAudio();keepAwake();cfg=read();startedAt=performance.now();pausedAt=0;totalPaused=0;series=0;rep=0;actualReps=[];saved=false;$('rating').style.display='none';$('rep-prompt').style.display='none';fields.forEach(id=>$(id).disabled=true);document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=true);$('start').disabled=true;if(cfg.preparacion>0)begin('prep',cfg.preparacion);else startSet()};
-$('pause').onclick=()=>{if(mode==='running'){remaining=Math.max(0,(deadline-performance.now())/1000);cancelAnimationFrame(raf);releaseAwake();mode='paused';pausedAt=performance.now();$('pause').textContent='Continuar';$('phase').textContent='PAUSA'}else if(mode==='paused'){unlockAudio();keepAwake();mode='running';totalPaused+=performance.now()-pausedAt;pausedAt=0;deadline=performance.now()+remaining*1000;lastSecond=-1;$('pause').textContent='Pausar';if(stage==='down'||stage==='up')beep(stage);tick()}};
+
+/* ═══════════════════════════════════════ */
+/* PHASE LABELS & RESET                    */
+/* ═══════════════════════════════════════ */
+function refreshPhaseLabels(){
+  const pair=phaseLabels[$('labels').value]||phaseLabels['arriba-abajo'];
+  $('down-label').textContent=pair.down.charAt(0)+pair.down.slice(1).toLowerCase()+' (s)';
+  $('up-label').textContent=pair.up.charAt(0)+pair.up.slice(1).toLowerCase()+' (s)';
+}
+
+function reset(){
+  cancelAnimationFrame(raf);releaseAwake();
+  mode='idle';stage=null;series=0;rep=0;actualReps=[];saved=false;
+  lastSecond=-1;startedAt=0;pausedAt=0;totalPaused=0;
+  // Clear routine state
+  if(activeRoutine){activeRoutine=null;routineIndex=0;updateRoutineIndicator()}
+  $('skip-exercise').style.display='none';
+  fields.forEach(id=>$(id).disabled=false);
+  document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
+  $('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pausar';
+  $('rep-prompt').style.display='none';$('rating').style.display='none';
+  // Clear selected ratings
+  document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
+  refreshPhaseLabels();
+  const c=read();
+  panel('LISTO',c.preparacion,0,`Serie 0/${c.series} · Repetición 0/${c.repeticiones}`);
+}
+
+/* ═══════════════════════════════════════ */
+/* START / PAUSE / RESET HANDLERS          */
+/* ═══════════════════════════════════════ */
+function beginExercise(){
+  cfg=read();
+  startedAt=performance.now();pausedAt=0;totalPaused=0;
+  series=0;rep=0;actualReps=[];saved=false;
+  $('rating').style.display='none';$('rep-prompt').style.display='none';
+  document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
+  fields.forEach(id=>$(id).disabled=true);
+  document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=true);
+  $('start').disabled=true;
+  if(cfg.preparacion>0)begin('prep',cfg.preparacion);else startSet();
+}
+
+$('start').onclick=()=>{
+  // Starting during standalone recovery skips the rest of it
+  if(standaloneRecovery()){cancelAnimationFrame(raf);mode='done';stage=null}
+  if(!['idle','done'].includes(mode))return;
+  if(activeRoutine)return; // During routine, can't manually start
+  if(ctx){try{ctx.close()}catch(e){}}ctx=null;
+  unlockAudio();keepAwake();
+  beginExercise();
+};
+
+$('pause').onclick=()=>{
+  if(mode==='running'){
+    remaining=Math.max(0,(deadline-performance.now())/1000);
+    cancelAnimationFrame(raf);releaseAwake();
+    mode='paused';pausedAt=performance.now();
+    $('pause').textContent='Continuar';$('phase').textContent='PAUSA';
+  }else if(mode==='paused'){
+    unlockAudio();keepAwake();
+    mode='running';totalPaused+=performance.now()-pausedAt;pausedAt=0;
+    deadline=performance.now()+remaining*1000;lastSecond=-1;
+    $('pause').textContent='Pausar';
+    if(stage==='down'||stage==='up')beep(stage);
+    tick();
+  }
+};
 $('reset').onclick=reset;
+
+/* ═══════════════════════════════════════ */
+/* V11: ROUTINE INDICATOR                  */
+/* ═══════════════════════════════════════ */
+function updateRoutineIndicator(){
+  if(!activeRoutine){$('routine-indicator').style.display='none';return}
+  $('routine-indicator').style.display='block';
+  $('ri-name').textContent=activeRoutine.nombre;
+  $('ri-progress').textContent=`${routineIndex+1} / ${activeRoutine.ejercicios.length}`;
+  const ex=activeRoutine.ejercicios[routineIndex];
+  $('ri-current').textContent=ex?`${ex.ejercicio} · ${ex.peso} ${ex.unidad}`:'';
+}
+
+function loadExerciseFromRoutine(index){
+  const ex=activeRoutine.ejercicios[index];
+  $('exercise').value=ex.ejercicio;
+  $('weight').value=ex.peso;
+  $('unit').value=ex.unidad;
+  $('reps').value=ex.repeticiones;
+  $('down').value=ex.bajada;
+  $('up').value=ex.subida;
+  $('labels').value=ex.etiquetas;
+  $('sets').value=ex.series;
+  $('rest').value=ex.descanso;
+  $('prep').value=ex.preparacion;
+  $('recovery').value=activeRoutine.recuperacion;
+  refreshPhaseLabels();
+}
+
+function advanceRoutine(){
+  routineIndex++;
+  loadExerciseFromRoutine(routineIndex);
+  updateRoutineIndicator();
+  beginExercise();
+}
+
+/* ═══════════════════════════════════════ */
+/* V11: SKIP EXERCISE                      */
+/* ═══════════════════════════════════════ */
+$('skip-exercise').onclick=()=>{
+  if(!activeRoutine)return;
+  // During recovery, skip immediately
+  if(stage==='recovery'){cancelAnimationFrame(raf);advanceRoutine();return}
+  // During active exercise, confirm
+  if(!confirm('¿Saltar '+cfg.ejercicio+'?'))return;
+  cancelAnimationFrame(raf);
+  $('rep-prompt').style.display='none';$('rating').style.display='none';
+  document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
+  if(routineIndex>=activeRoutine.ejercicios.length-1){
+    // Last exercise — finish routine
+    mode='done';releaseAwake();
+    const nombre=activeRoutine.nombre;
+    activeRoutine=null;updateRoutineIndicator();
+    $('skip-exercise').style.display='none';
+    panel('🎉 RUTINA COMPLETADA',0,1,nombre,'#4ade80');
+    $('start').disabled=false;$('pause').disabled=true;
+    fields.forEach(id=>$(id).disabled=false);
+    document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
+    return;
+  }
+  // More exercises — start recovery or advance
+  if(activeRoutine.recuperacion>0){begin('recovery',activeRoutine.recuperacion)}
+  else{advanceRoutine()}
+};
+
+/* ═══════════════════════════════════════ */
+/* V11: ROUTINES CRUD                      */
+/* ═══════════════════════════════════════ */
+function getRoutines(){try{return JSON.parse(localStorage.getItem('tempo-routines')||'[]')}catch{return[]}}
+function saveRoutines(arr){try{localStorage.setItem('tempo-routines',JSON.stringify(arr))}catch{alert('No se pudo guardar. Libera espacio en el dispositivo.')}}
+
+const defaultExercise=()=>({
+  ejercicio:'',peso:0,unidad:'kg',repeticiones:8,series:3,
+  bajada:3,subida:1,descanso:80,preparacion:15,etiquetas:'arriba-abajo'
+});
+
+function exerciseHTML(ex,i,total){
+  const sel=(field,val)=>val===field?' selected':'';
+  return `<div class="card exercise-item" data-index="${i}">
+    <div class="ex-header">
+      <strong>Ejercicio ${i+1}</strong>
+      <div class="ex-actions">
+        ${i>0?'<button class="move-up" type="button" title="Subir">↑</button>':''}
+        ${i<total-1?'<button class="move-down" type="button" title="Bajar">↓</button>':''}
+        ${total>1?'<button class="remove-ex danger" type="button" title="Eliminar">✕</button>':''}
+      </div>
+    </div>
+    <div class="grid">
+      <label>Ejercicio<input class="ex-name" value="${h(ex.ejercicio)}" placeholder="Nombre"></label>
+      <label>Peso<input class="ex-weight" type="number" value="${ex.peso}" min="0" step="0.5"></label>
+      <label>Unidad<select class="ex-unit"><option value="kg"${sel('kg',ex.unidad)}>kg</option><option value="lb"${sel('lb',ex.unidad)}>lb</option></select></label>
+      <label>Repeticiones<input class="ex-reps" type="number" value="${ex.repeticiones}" min="1" max="999"></label>
+      <label>Series<input class="ex-sets" type="number" value="${ex.series}" min="1" max="99"></label>
+      <label>Bajada (s)<input class="ex-down" type="number" value="${ex.bajada}" min="0.5" step="0.5"></label>
+      <label>Subida (s)<input class="ex-up" type="number" value="${ex.subida}" min="0.5" step="0.5"></label>
+      <label>Descanso (s)<input class="ex-rest" type="number" value="${ex.descanso}" min="0"></label>
+      <label>Preparación (s)<input class="ex-prep" type="number" value="${ex.preparacion}" min="0"></label>
+      <label>Etiquetas<select class="ex-labels"><option value="arriba-abajo"${sel('arriba-abajo',ex.etiquetas)}>Arriba / Abajo</option><option value="jala-libera"${sel('jala-libera',ex.etiquetas)}>Jala / Libera</option><option value="empuja-libera"${sel('empuja-libera',ex.etiquetas)}>Empuja / Libera</option></select></label>
+    </div>
+  </div>`;
+}
+
+function routineCardHTML(r){
+  const exNames=r.ejercicios.map(e=>e.ejercicio||'(sin nombre)').join(', ');
+  const n=r.ejercicios.length;
+  return `<div class="card routine-card">
+    <strong>${h(r.nombre)}</strong>
+    <p class="muted">${n} ejercicio${n===1?'':'s'} · ${r.recuperacion}s recuperación</p>
+    <p class="muted" style="font-size:.8rem">${h(exNames)}</p>
+    <div class="actions" style="margin-top:10px">
+      <button class="primary start-routine" data-id="${r.id}" type="button">▶ Iniciar</button>
+      <button class="secondary edit-routine" data-id="${r.id}" type="button">✏️ Editar</button>
+      <button class="secondary delete-routine" data-id="${r.id}" type="button" style="background:#7f1d1d">🗑 Eliminar</button>
+    </div>
+  </div>`;
+}
+
+function readEditorExercises(){
+  return Array.from($('exercises-container').querySelectorAll('.exercise-item')).map(el=>({
+    ejercicio:el.querySelector('.ex-name').value.trim()||'Ejercicio',
+    peso:Number(el.querySelector('.ex-weight').value)||0,
+    unidad:el.querySelector('.ex-unit').value,
+    repeticiones:Math.floor(Number(el.querySelector('.ex-reps').value))||8,
+    series:Math.floor(Number(el.querySelector('.ex-sets').value))||3,
+    bajada:Number(el.querySelector('.ex-down').value)||3,
+    subida:Number(el.querySelector('.ex-up').value)||1,
+    descanso:Number(el.querySelector('.ex-rest').value)||80,
+    preparacion:Number(el.querySelector('.ex-prep').value)||15,
+    etiquetas:el.querySelector('.ex-labels').value
+  }));
+}
+
+function renderEditorExercises(exercises){
+  $('exercises-container').innerHTML=exercises.map((ex,i)=>exerciseHTML(ex,i,exercises.length)).join('');
+}
+
+function renderRoutineList(){
+  const routines=getRoutines();
+  if(!routines.length){$('routines-container').innerHTML='';$('no-routines').style.display='block';return}
+  $('no-routines').style.display='none';
+  $('routines-container').innerHTML=routines.map(r=>routineCardHTML(r)).join('');
+}
+
+function showRoutineList(){$('routine-list').style.display='block';$('routine-editor').style.display='none'}
+function showRoutineEditor(){$('routine-list').style.display='none';$('routine-editor').style.display='block'}
+
+// Event delegation: routine list actions
+$('routines-container').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const id=btn.dataset.id;if(!id)return;
+  if(btn.classList.contains('start-routine'))startRoutineById(id);
+  else if(btn.classList.contains('edit-routine'))editRoutine(id);
+  else if(btn.classList.contains('delete-routine'))deleteRoutine(id);
+});
+
+// Event delegation: exercise editor actions
+$('exercises-container').addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const item=btn.closest('.exercise-item');if(!item)return;
+  const index=parseInt(item.dataset.index);
+  const exercises=readEditorExercises();
+  if(btn.classList.contains('move-up')&&index>0){
+    [exercises[index],exercises[index-1]]=[exercises[index-1],exercises[index]];
+    renderEditorExercises(exercises);
+  }else if(btn.classList.contains('move-down')&&index<exercises.length-1){
+    [exercises[index],exercises[index+1]]=[exercises[index+1],exercises[index]];
+    renderEditorExercises(exercises);
+  }else if(btn.classList.contains('remove-ex')&&exercises.length>1){
+    exercises.splice(index,1);renderEditorExercises(exercises);
+  }
+});
+
+$('new-routine').onclick=()=>{
+  editingRoutineId=null;
+  $('editor-title').textContent='Nueva rutina';
+  $('routine-name-input').value='';
+  $('routine-recovery').value=120;
+  renderEditorExercises([defaultExercise()]);
+  showRoutineEditor();
+};
+
+$('add-exercise').onclick=()=>{
+  const exercises=readEditorExercises();
+  if(exercises.length>=10){alert('Máximo 10 ejercicios por rutina.');return}
+  exercises.push(defaultExercise());
+  renderEditorExercises(exercises);
+};
+
+$('save-routine').onclick=()=>{
+  const nombre=$('routine-name-input').value.trim();
+  if(!nombre){alert('Escribe un nombre para la rutina.');return}
+  const exercises=readEditorExercises();
+  if(!exercises.length){alert('Agrega al menos un ejercicio.');return}
+  // Validate exercise names
+  const empty=exercises.findIndex(e=>!e.ejercicio||e.ejercicio==='Ejercicio');
+  if(empty>=0&&!exercises[empty].ejercicio){alert('El ejercicio '+(empty+1)+' necesita un nombre.');return}
+  const recovery=Math.max(0,Math.floor(Number($('routine-recovery').value)||0));
+  const routines=getRoutines();
+  if(editingRoutineId){
+    const idx=routines.findIndex(r=>r.id===editingRoutineId);
+    if(idx>=0)routines[idx]={...routines[idx],nombre,recuperacion:recovery,ejercicios:exercises};
+  }else{
+    routines.push({
+      id:self.crypto&&crypto.randomUUID?crypto.randomUUID():'r-'+Date.now(),
+      nombre,recuperacion:recovery,ejercicios:exercises
+    });
+  }
+  saveRoutines(routines);editingRoutineId=null;
+  showRoutineList();renderRoutineList();
+};
+
+$('cancel-routine').onclick=()=>{editingRoutineId=null;showRoutineList()};
+
+function editRoutine(id){
+  const r=getRoutines().find(x=>x.id===id);if(!r)return;
+  editingRoutineId=id;
+  $('editor-title').textContent='Editar rutina';
+  $('routine-name-input').value=r.nombre;
+  $('routine-recovery').value=r.recuperacion;
+  renderEditorExercises(r.ejercicios);
+  showRoutineEditor();
+}
+
+function deleteRoutine(id){
+  if(!confirm('¿Eliminar esta rutina?'))return;
+  saveRoutines(getRoutines().filter(r=>r.id!==id));
+  renderRoutineList();
+}
+
+function startRoutineById(id){
+  const routine=getRoutines().find(r=>r.id===id);
+  if(!routine||!routine.ejercicios.length){alert('Rutina vacía.');return}
+  reset();
+  activeRoutine=routine;routineIndex=0;
+  switchView('metronome');
+  loadExerciseFromRoutine(0);
+  updateRoutineIndicator();
+  $('skip-exercise').style.display='';
+  if(ctx){try{ctx.close()}catch(e){}}ctx=null;
+  unlockAudio();keepAwake();
+  beginExercise();
+}
+
+/* ═══════════════════════════════════════ */
+/* HISTORY & SYNC                          */
+/* ═══════════════════════════════════════ */
 function getHistory(){try{return JSON.parse(localStorage.getItem('tempo-history')||'[]')}catch(e){return[]}}
-function renderHistory(){const h=$('history');h.replaceChildren();const a=getHistory().filter(x=>(x.perfil||x.profile||'Rey')===activeProfile).slice(0,8);const title=document.createElement('h3');title.textContent='Historial local · '+activeProfile;h.append(title);a.forEach(x=>{const d=document.createElement('div');const total=x.repeticionesPorSerie?x.repeticionesPorSerie.reduce((p,q)=>p+q,0):null;d.textContent=`${x.semaforo||x.rating||''} · ${x.fecha||x.date} · ${x.ejercicio||x.exercise} · ${x.peso??x.weight} ${x.unidad||'kg'} · ${total===null?'':total+' reps reales · '}${x.series??x.sets} series`;h.append(d)})}
-const SYNC_QUEUE_KEY = 'tempo-pending-v9';
+function renderHistory(){
+  const hEl=$('history');hEl.replaceChildren();
+  const a=getHistory().filter(x=>(x.perfil||x.profile||'Rey')===activeProfile).slice(0,8);
+  const title=document.createElement('h3');title.textContent='Historial local · '+activeProfile;hEl.append(title);
+  a.forEach(x=>{
+    const d=document.createElement('div');
+    const total=x.repeticionesPorSerie?x.repeticionesPorSerie.reduce((p,q)=>p+q,0):null;
+    d.textContent=`${x.semaforo||x.rating||''} · ${x.fecha||x.date} · ${x.ejercicio||x.exercise} · ${x.peso??x.weight} ${x.unidad||'kg'} · ${total===null?'':total+' reps reales · '}${x.series??x.sets} series`;
+    hEl.append(d);
+  });
+}
+
+const SYNC_QUEUE_KEY='tempo-pending-v9';
 let syncing=false;
-function pending(){try{const p=JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||'[]');return Array.isArray(p)?p:[]}catch(e){return []}}
+function pending(){try{const p=JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY)||'[]');return Array.isArray(p)?p:[]}catch(e){return[]}}
 function statusPending(message){
- const n=pending().length;
- $('pending-count').textContent=n+' entrenamiento'+(n===1?'':'s')+' pendiente'+(n===1?'':'s')+' de sincronización.';
- if(typeof message==='string') $('syncstatus').textContent=message;
- else if(!syncing) $('syncstatus').textContent=n?'Entrenamientos guardados en el iPhone. Sincronización pendiente.':'No hay entrenamientos pendientes.';
+  const n=pending().length;
+  $('pending-count').textContent=n+' entrenamiento'+(n===1?'':'s')+' pendiente'+(n===1?'':'s')+' de sincronización.';
+  if(typeof message==='string')$('syncstatus').textContent=message;
+  else if(!syncing)$('syncstatus').textContent=n?'Entrenamientos guardados en el iPhone. Sincronización pendiente.':'No hay entrenamientos pendientes.';
 }
 function sendToSheet(item){
- const list=pending();
- const withId={...item,registroId:item.registroId||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2))};
- list.push(withId);
- try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(list));statusPending('✓ Guardado en el iPhone. Se sincronizará cuando haya conexión.');
-   if(navigator.onLine) setTimeout(syncNow,300);
- }catch(e){statusPending('⚠ No se pudo guardar el pendiente. Exporta el historial CSV ahora.');}
+  const list=pending();
+  const withId={...item,registroId:item.registroId||('local-'+Date.now()+'-'+Math.random().toString(36).slice(2))};
+  list.push(withId);
+  try{localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(list));statusPending('✓ Guardado en el iPhone. Se sincronizará cuando haya conexión.');
+    if(navigator.onLine)setTimeout(syncNow,300);
+  }catch(e){statusPending('⚠ No se pudo guardar el pendiente. Exporta el historial CSV ahora.')}
 }
+
 const syncKey=()=>{try{return localStorage.getItem('tempo-sync-key-v10')||''}catch(e){return ''}};
 $('sync-key').value=syncKey();
 $('save-sync-key').onclick=()=>{
- const key=$('sync-key').value.trim();
- if(key.length<16){alert('La clave debe tener al menos 16 caracteres; usa la misma que configuraste en Netlify.');return}
- try{localStorage.setItem('tempo-sync-key-v10',key);statusPending('Clave guardada en este iPhone. Pulsa Sincronizar ahora.')}catch(e){alert('No se pudo guardar la clave.')} 
+  const key=$('sync-key').value.trim();
+  if(key.length<16){alert('La clave debe tener al menos 16 caracteres; usa la misma que configuraste en Netlify.');return}
+  try{localStorage.setItem('tempo-sync-key-v10',key);statusPending('Clave guardada en este iPhone. Pulsa Sincronizar ahora.')}catch(e){alert('No se pudo guardar la clave.')}
 };
+
 async function syncNow(){
- if(syncing)return;
- const list=pending();
- if(!list.length){statusPending('Todo al día: no hay ejercicios pendientes.');return}
- if(!navigator.onLine){statusPending('Sin Internet: los ejercicios permanecen guardados localmente.');return}
- const key=syncKey();
- if(!key){statusPending('Falta introducir y guardar la clave de sincronización.');return}
- syncing=true;$('sync-now').disabled=true;let completed=0;
- statusPending('Conectando con Google Sheets…');
- try{
-  for (const rec of list){
-   // Releer la cola para evitar descartar elementos que se hayan añadido mientras se sincroniza.
-   if(!pending().some(x=>x.registroId===rec.registroId))continue;
-   const control=new AbortController();const timer=setTimeout(()=>control.abort(),25000);
-   let response,data;
-   try {
-    response=await fetch('/.netlify/functions/sync',{
-      method:'POST',headers:{'Content-Type':'application/json','X-Sync-Key':key},
-      body:JSON.stringify(rec),cache:'no-store',signal:control.signal
-    });
-    data=await response.json();
-   } finally {clearTimeout(timer)}
-   if(!response.ok||!data||data.ok!==true||data.registroId!==rec.registroId){
-      throw new Error((data&&data.error)||('Servidor respondió '+response.status));
-   }
-   const updated=pending().filter(x=>x.registroId!==rec.registroId);
-   localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(updated));
-   completed++;
-   statusPending('✓ '+completed+' entrenamiento'+(completed===1?'':'s')+' confirmado'+(completed===1?'':'s')+' en Sheets.');
-  }
-  statusPending(pending().length?'Sincronización parcial: faltan algunos registros.':'✓ Sincronización completa. Todos los pendientes están confirmados en Sheets.');
- }catch(e){
-  const msg=e&&e.name==='AbortError'?'Tiempo de espera agotado':(e&&e.message)||'No se pudo conectar';
-  statusPending('⚠ '+msg+'. Los ejercicios no confirmados siguen guardados en este iPhone.');
- }finally{syncing=false;$('sync-now').disabled=false;statusPending($('syncstatus').textContent)}
+  if(syncing)return;
+  const list=pending();
+  if(!list.length){statusPending('Todo al día: no hay ejercicios pendientes.');return}
+  if(!navigator.onLine){statusPending('Sin Internet: los ejercicios permanecen guardados localmente.');return}
+  const key=syncKey();
+  if(!key){statusPending('Falta introducir y guardar la clave de sincronización.');return}
+  syncing=true;$('sync-now').disabled=true;let completed=0;
+  statusPending('Conectando con Google Sheets…');
+  try{
+    for(const rec of list){
+      if(!pending().some(x=>x.registroId===rec.registroId))continue;
+      const control=new AbortController();const timer=setTimeout(()=>control.abort(),25000);
+      let response,data;
+      try{
+        response=await fetch('/.netlify/functions/sync',{
+          method:'POST',headers:{'Content-Type':'application/json','X-Sync-Key':key},
+          body:JSON.stringify(rec),cache:'no-store',signal:control.signal
+        });
+        data=await response.json();
+      }finally{clearTimeout(timer)}
+      if(!response.ok||!data||data.ok!==true||data.registroId!==rec.registroId){
+        throw new Error((data&&data.error)||('Servidor respondió '+response.status));
+      }
+      const updated=pending().filter(x=>x.registroId!==rec.registroId);
+      localStorage.setItem(SYNC_QUEUE_KEY,JSON.stringify(updated));
+      completed++;
+      statusPending('✓ '+completed+' entrenamiento'+(completed===1?'':'s')+' confirmado'+(completed===1?'':'s')+' en Sheets.');
+    }
+    statusPending(pending().length?'Sincronización parcial: faltan algunos registros.':'✓ Sincronización completa. Todos los pendientes están confirmados en Sheets.');
+  }catch(e){
+    const msg=e&&e.name==='AbortError'?'Tiempo de espera agotado':(e&&e.message)||'No se pudo conectar';
+    statusPending('⚠ '+msg+'. Los ejercicios no confirmados siguen guardados en este iPhone.');
+  }finally{syncing=false;$('sync-now').disabled=false;statusPending($('syncstatus').textContent)}
 }
 $('sync-now').onclick=syncNow;
-document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click',()=>{if(mode!=='done'||saved)return;if($('rep-prompt').style.display!=='none'&&!storeReps()){alert('Corrige las repeticiones antes de guardar.');return}saved=true;$('rep-prompt').style.display='none';b.classList.add('selected');const item={...cfg,repeticionesPorSerie:actualReps.slice(),semaforo:b.dataset.rating,fecha:new Date().toLocaleString('es-MX'),fechaISO:new Date().toISOString(),registroId:(self.crypto&&crypto.randomUUID?crypto.randomUUID():'local-'+Date.now()+'-'+Math.random().toString(36).slice(2))};const a=getHistory();a.unshift(item);try{localStorage.setItem('tempo-history',JSON.stringify(a.slice(0,1500)))}catch(e){}$('rating-status').textContent='Resultado: '+item.semaforo.toUpperCase();renderHistory();sendToSheet(item)}));
-$('export').onclick=()=>{const a=getHistory();if(!a.length){alert('Sin registros aún.');return}const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas'];const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo']);const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv='\uFEFF'+[header,...records].map(row=>row.map(esc).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='metronomo_historial.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+
+/* ═══════════════════════════════════════ */
+/* RATING HANDLER (with routine support)   */
+/* ═══════════════════════════════════════ */
+document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click',()=>{
+  if(mode!=='done'||saved)return;
+  if($('rep-prompt').style.display!=='none'&&!storeReps()){alert('Corrige las repeticiones antes de guardar.');return}
+  saved=true;$('rep-prompt').style.display='none';
+  b.classList.add('selected');
+
+  const item={...cfg,
+    repeticionesPorSerie:actualReps.slice(),
+    semaforo:b.dataset.rating,
+    fecha:new Date().toLocaleString('es-MX'),
+    fechaISO:new Date().toISOString(),
+    registroId:(self.crypto&&crypto.randomUUID?crypto.randomUUID():'local-'+Date.now()+'-'+Math.random().toString(36).slice(2))
+  };
+  const a=getHistory();a.unshift(item);
+  try{localStorage.setItem('tempo-history',JSON.stringify(a.slice(0,1500)))}catch(e){}
+  renderHistory();sendToSheet(item);
+
+  // ── V11: Routine flow after rating ──
+  if(activeRoutine){
+    if(routineIndex<activeRoutine.ejercicios.length-1){
+      // More exercises — start recovery
+      $('rating').style.display='none';$('rating-status').textContent='';
+      document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
+      keepAwake();unlockAudio();
+      if(activeRoutine.recuperacion>0){begin('recovery',activeRoutine.recuperacion)}
+      else{advanceRoutine()}
+    }else{
+      // Last exercise — routine complete!
+      const nombre=activeRoutine.nombre;
+      $('rating-status').textContent='🎉 Rutina "'+nombre+'" completada. Resultado: '+item.semaforo.toUpperCase();
+      activeRoutine=null;updateRoutineIndicator();
+      panel('🎉 RUTINA COMPLETADA',0,1,nombre,'#4ade80');
+      $('skip-exercise').style.display='none';
+      $('start').disabled=false;
+      fields.forEach(id=>$(id).disabled=false);
+      document.querySelectorAll('[data-profile]').forEach(b2=>b2.disabled=false);
+    }
+  }else{
+    $('rating-status').textContent='Resultado: '+item.semaforo.toUpperCase();
+    // V11: standalone recovery before the next exercise
+    if(cfg.recuperacion>0){
+      keepAwake();unlockAudio();
+      begin('recovery',cfg.recuperacion);
+      fields.forEach(id=>$(id).disabled=false);
+      document.querySelectorAll('[data-profile]').forEach(b2=>b2.disabled=false);
+      $('start').disabled=false;
+    }
+  }
+}));
+
+/* ═══════════════════════════════════════ */
+/* EXPORT                                  */
+/* ═══════════════════════════════════════ */
+$('export').onclick=()=>{
+  const a=getHistory();if(!a.length){alert('Sin registros aún.');return}
+  const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas'];
+  const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo']);
+  const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+  const csv='\uFEFF'+[header,...records].map(row=>row.map(esc).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='metronomo_historial.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 
 $('export-pending').onclick=()=>{
- const a=pending();if(!a.length){alert('No hay entrenamientos pendientes.');return}
- const cols=['registroId','fecha','perfil','ejercicio','peso','unidad','series','repeticiones','repeticionesPorSerie','bajada','subida','descanso','semaforo','etiquetas'];
- const q=v=>'"'+String(v==null?'':Array.isArray(v)?v.join(' / '):v).replaceAll('"','""')+'"';
- const csv='\uFEFF'+[cols,...a.map(v=>cols.map(k=>v[k]))].map(r=>r.map(q).join(',')).join('\r\n');
- const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=u;link.download='metronomo_pendientes.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),1200)
+  const a=pending();if(!a.length){alert('No hay entrenamientos pendientes.');return}
+  const cols=['registroId','fecha','perfil','ejercicio','peso','unidad','series','repeticiones','repeticionesPorSerie','bajada','subida','descanso','semaforo','etiquetas'];
+  const q=v=>'"'+String(v==null?'':Array.isArray(v)?v.join(' / '):v).replaceAll('"','""')+'"';
+  const csv='\uFEFF'+[cols,...a.map(v=>cols.map(k=>v[k]))].map(r=>r.map(q).join(',')).join('\r\n');
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=u;link.download='metronomo_pendientes.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1200);
 };
+
 $('backup-info').onclick=()=>alert('Los datos locales pueden borrarse si eliminas la app, limpias los datos de Safari o el sistema libera almacenamiento. Exporta el CSV regularmente. Los entrenamientos de la V8 anteriores no se transfieren automáticamente a esta nueva dirección.');
+
+/* ═══════════════════════════════════════ */
+/* ONLINE / VISIBILITY SYNC               */
+/* ═══════════════════════════════════════ */
 window.addEventListener('online',()=>{if(syncKey())syncNow();else statusPending()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&syncKey()&&pending().length)syncNow()});
+
+/* ═══════════════════════════════════════ */
+/* SERVICE WORKER                          */
+/* ═══════════════════════════════════════ */
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Servicio offline no instalado:',e)))}
+
+/* ═══════════════════════════════════════ */
+/* INIT                                    */
+/* ═══════════════════════════════════════ */
 statusPending();
 if(navigator.onLine&&syncKey()&&pending().length)setTimeout(syncNow,1800);
-fields.forEach(id=>$(id).addEventListener('input',()=>{if(['idle','done'].includes(mode))reset()}));profileUI();reset();renderHistory();
+fields.forEach(id=>$(id).addEventListener('input',()=>{if(['idle','done'].includes(mode))reset()}));
+profileUI();reset();renderHistory();renderRoutineList();
+
 })();
 </script></body></html>
