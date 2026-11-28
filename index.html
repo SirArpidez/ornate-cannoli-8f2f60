@@ -69,9 +69,18 @@ a{color:#7dd3fc}
 .ex-actions button{background:#475569;color:#fff;padding:6px 10px;font-size:.85rem;min-width:auto;border-radius:8px}
 .ex-actions .danger{background:#7f1d1d}
 .routine-card strong{font-size:1.1rem}
+
+/* ── V12: Exercise name prominence & comments ── */
+.field-wide{grid-column:1/-1}
+#exercise,.ex-name{font-size:1.35rem;font-weight:800;padding:14px}
+.ex-title{font-size:clamp(1.5rem,6.5vw,2.1rem);font-weight:850;color:#f8fafc;line-height:1.2;overflow-wrap:anywhere;margin:0 0 4px}
+.ex-sub{color:#94a3b8;font-size:1rem;font-weight:600;margin-bottom:14px}
+textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:#fff;margin-top:5px;resize:vertical;min-height:70px}
+.comment-label{margin:4px 0 14px}
+.history .hc{color:#fbbf24;font-size:.85rem;margin-top:3px}
 </style></head><body><main>
 
-<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V11</span></h1>
+<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V12</span></h1>
 
 <!-- ═══ Tab Navigation ═══ -->
 <nav class="tab-bar">
@@ -101,7 +110,7 @@ a{color:#7dd3fc}
 
 <!-- Exercise config -->
 <section class="card"><div class="grid">
-<label>Ejercicio<input id="exercise" value="Sentadilla"></label>
+<label class="field-wide">Ejercicio<input id="exercise" value="Sentadilla"></label>
 <label>Peso<input id="weight" type="number" value="60" min="0" step="0.5"></label>
 <label>Unidad de peso<select id="unit"><option value="kg">Kilogramos (kg)</option><option value="lb">Libras (lb)</option></select></label>
 <label>Repeticiones programadas<input id="reps" type="number" value="8" min="1" max="999" step="1"></label>
@@ -116,6 +125,8 @@ a{color:#7dd3fc}
 
 <!-- Metronome panel -->
 <section class="panel" aria-label="Indicadores de entrenamiento">
+<div class="ex-title" id="ex-title"></div>
+<div class="ex-sub" id="ex-sub"></div>
 <div class="phase" id="phase">LISTO</div>
 <div class="clock" id="clock" aria-live="off">0 / 8</div>
 <div class="bar" role="progressbar" aria-label="Progreso de la fase"><div class="fill" id="fill"></div></div>
@@ -143,6 +154,8 @@ a{color:#7dd3fc}
 <input id="actual" type="number" min="0" max="999" step="1" inputmode="numeric">
 <button id="plus" type="button" aria-label="Sumar repetición">+</button>
 </div>
+<label class="comment-label">📝 Comentarios de la serie (opcional)
+<textarea id="series-comment" rows="2" maxlength="300" placeholder="Ej: bajé a 50 kg en la rep 6 · molestia en la rodilla"></textarea></label>
 <button id="confirm" class="primary" style="width:100%">Guardar repeticiones</button>
 <p id="prompt-note" class="note"></p>
 </section>
@@ -220,7 +233,7 @@ a{color:#7dd3fc}
 
 </div><!-- /view-routines -->
 
-<p class="note">Versión V11 offline con sincronización y rutinas. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al calificar un ejercicio arranca el tiempo de recuperación (pon 0 para desactivarlo); durante la recuperación puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+<p class="note">Versión V12 offline con sincronización y rutinas. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al terminar la última serie arranca de inmediato el tiempo de recuperación (pon 0 para desactivarlo); mientras corre puedes corregir reps, escribir comentarios y elegir el semáforo. Si no eliges color antes de que termine, se guarda como 🟢. Durante la recuperación también puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
 
 </main><script>
 (()=>{
@@ -229,7 +242,7 @@ a{color:#7dd3fc}
 /* ═══════════════════════════════════════ */
 /* VERSION                                 */
 /* ═══════════════════════════════════════ */
-const APP_VERSION='V11';
+const APP_VERSION='V12';
 document.getElementById('version-badge').textContent=APP_VERSION;
 
 /* ═══════════════════════════════════════ */
@@ -248,6 +261,8 @@ let activeProfile=localStorage.getItem('tempo-active-profile')||'Rey';
 let cfg=null,mode='idle',stage=null,deadline=0,remaining=0,raf=0,lastSecond=-1;
 let ctx=null,wakeLock=null;
 let series=0,rep=0,actualReps=[],saved=false;
+// V12: per-series comments, which series the rep prompt refers to, exercise finished but not yet saved
+let comments=[],promptSeries=0,awaitingRating=false;
 let startedAt=0,pausedAt=0,totalPaused=0;
 
 // V11: Routine state
@@ -360,6 +375,11 @@ function elapsedSeconds(){if(!startedAt)return 0;const now=pausedAt||performance
 
 function panel(name,seconds,progress,subtitle,color='#38bdf8'){
   $('phase').textContent=name;
+  // V12: always show the current exercise name prominently
+  const info=(cfg&&mode!=='idle')?cfg:read();
+  const sub=`${info.peso} ${info.unidad} · ${info.series} × ${info.repeticiones}`;
+  if($('ex-title').textContent!==info.ejercicio)$('ex-title').textContent=info.ejercicio;
+  if($('ex-sub').textContent!==sub)$('ex-sub').textContent=sub;
   const exercising=(stage==='down'||stage==='up')&&['running','paused'].includes(mode);
   const isCountdown=(stage==='rest'||stage==='prep'||stage==='recovery')&&mode==='running';
 
@@ -412,6 +432,8 @@ function begin(kind,duration){
 }
 
 function startSet(){
+  // Close the keyboard if the user was still typing in the prompt
+  if($('rep-prompt').contains(document.activeElement))document.activeElement.blur();
   $('rep-prompt').style.display='none';
   series++;rep=1;begin('down',cfg.bajada);
 }
@@ -419,7 +441,11 @@ function startSet(){
 function completeStage(){
   if(stage==='prep'){startSet();return}
   if(stage==='rest'){startSet();return}
-  if(stage==='recovery'){if(activeRoutine)advanceRoutine();else endStandaloneRecovery();return}
+  if(stage==='recovery'){
+    if(activeRoutine){autoSave();advanceRoutine()}
+    else{autoSave();endStandaloneRecovery()}
+    return;
+  }
   if(stage==='down'){begin('up',cfg.subida);return}
   if(stage==='up'){
     if(rep<cfg.repeticiones){rep++;begin('down',cfg.bajada)}
@@ -460,42 +486,65 @@ function tick(){
 /* SET COMPLETION                          */
 /* ═══════════════════════════════════════ */
 function storeReps(){
-  if(!cfg||series<1||series>cfg.series)return false;
+  if(!cfg||promptSeries<1||promptSeries>cfg.series)return false;
   const n=Number($('actual').value);
   if(!Number.isInteger(n)||n<0||n>999)return false;
-  actualReps[series-1]=n;return true;
+  actualReps[promptSeries-1]=n;return true;
+}
+
+function commentsText(){return comments.map((c,i)=>c?`S${i+1}: ${c}`:'').filter(Boolean).join(' | ')}
+function updateRatingContext(){
+  if(!cfg)return;
+  const c=commentsText();
+  $('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`+(c?` · 📝 ${c}`:'');
 }
 
 function endSet(){
   cancelAnimationFrame(raf);
   seriesEndSound();
   actualReps[series-1]=cfg.repeticiones;
+  promptSeries=series;
   $('series-number').textContent=series;
   $('actual').value=cfg.repeticiones;
+  $('series-comment').value=comments[series-1]||'';
   $('rep-prompt').style.display='block';
-  $('prompt-note').textContent=series<cfg.series
-    ?'El descanso comenzó. Puedes modificar las reps sin detener el reloj.'
-    :'Última serie. Puedes corregir las reps antes de elegir el semáforo.';
+  $('prompt-note').textContent='El descanso comenzó. Puedes modificar las reps y comentarios sin detener el reloj.';
   if(series>=cfg.series){finish();return}
   if(cfg.descanso>0){begin('rest',cfg.descanso)}else{startSet()}
 }
 
+function unlockFormForNext(){
+  fields.forEach(id=>$(id).disabled=false);
+  document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
+  $('start').disabled=false;
+}
+
 function finish(){
-  mode='done';cancelAnimationFrame(raf);releaseAwake();beep('done');
+  cancelAnimationFrame(raf);beep('done');
+  awaitingRating=true;
+  $('rating').style.display='block';
+  updateRatingContext();
+
+  // V12: recovery starts right away, without waiting for reps/comments/rating
+  const hasNext=activeRoutine?routineIndex<activeRoutine.ejercicios.length-1:true;
+  const rec=activeRoutine?activeRoutine.recuperacion:cfg.recuperacion;
+  if(hasNext&&rec>0){
+    $('prompt-note').textContent='Última serie. La recuperación ya está corriendo; puedes corregir reps y comentarios.';
+    $('rating-status').textContent='La recuperación ya está corriendo. Elige un color cuando puedas; si no eliges, se guarda como 🟢 al terminar.';
+    if(!activeRoutine)unlockFormForNext();
+    begin('recovery',rec);
+    return;
+  }
+
+  mode='done';releaseAwake();
   const doneTitle=activeRoutine
     ?`EJERCICIO ${routineIndex+1}/${activeRoutine.ejercicios.length} TERMINADO`
     :'¡ENTRENAMIENTO TERMINADO!';
   panel(doneTitle,0,1,
     `Reps reales: ${actualReps.reduce((a,b)=>a+b,0)} · ${cfg.series} series`,'#4ade80');
-
-  if(!activeRoutine)$('start').disabled=false;
   $('pause').disabled=true;
-  if(!activeRoutine){
-    fields.forEach(id=>$(id).disabled=false);
-    document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
-  }
-  $('rating').style.display='block';
-  $('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`;
+  if(!activeRoutine)unlockFormForNext();
+  $('prompt-note').textContent='Última serie. Puedes corregir reps y comentarios antes de elegir el semáforo.';
   $('rating-status').textContent='Selecciona un color para guardar el entrenamiento.';
 }
 
@@ -512,12 +561,18 @@ function endStandaloneRecovery(){
 /* ═══════════════════════════════════════ */
 $('minus').onclick=()=>{$('actual').value=Math.max(0,Math.floor(Number($('actual').value)||0)-1);storeReps()};
 $('plus').onclick=()=>{$('actual').value=Math.min(999,Math.floor(Number($('actual').value)||0)+1);storeReps()};
-$('actual').addEventListener('input',()=>{if(storeReps())$('prompt-note').textContent='Repeticiones actualizadas. El reloj sigue corriendo.'});
+$('actual').addEventListener('input',()=>{if(storeReps()){$('prompt-note').textContent='Repeticiones actualizadas. El reloj sigue corriendo.';if(awaitingRating)updateRatingContext()}});
+$('series-comment').addEventListener('input',()=>{
+  if(promptSeries<1)return;
+  comments[promptSeries-1]=$('series-comment').value.trim();
+  if(awaitingRating)updateRatingContext();
+});
 $('confirm').onclick=()=>{
   if(!storeReps()){alert('Introduce un número entero de 0 a 999.');return}
-  $('prompt-note').textContent='✓ Serie '+series+' guardada: '+actualReps[series-1]+' repeticiones. El reloj sigue corriendo.';
-  if(mode==='running'&&stage==='rest')$('rep-prompt').style.display='none';
-  if(mode==='done'){$('rep-prompt').style.display='none';$('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`}
+  $('prompt-note').textContent='✓ Serie '+promptSeries+' guardada: '+actualReps[promptSeries-1]+' repeticiones'+(comments[promptSeries-1]?' y comentario':'')+'.';
+  if(document.activeElement)document.activeElement.blur();
+  $('rep-prompt').style.display='none';
+  if(awaitingRating)updateRatingContext();
 };
 
 /* ═══════════════════════════════════════ */
@@ -532,6 +587,7 @@ function refreshPhaseLabels(){
 function reset(){
   cancelAnimationFrame(raf);releaseAwake();
   mode='idle';stage=null;series=0;rep=0;actualReps=[];saved=false;
+  comments=[];promptSeries=0;awaitingRating=false;$('series-comment').value='';
   lastSecond=-1;startedAt=0;pausedAt=0;totalPaused=0;
   // Clear routine state
   if(activeRoutine){activeRoutine=null;routineIndex=0;updateRoutineIndicator()}
@@ -554,6 +610,7 @@ function beginExercise(){
   cfg=read();
   startedAt=performance.now();pausedAt=0;totalPaused=0;
   series=0;rep=0;actualReps=[];saved=false;
+  comments=[];promptSeries=0;awaitingRating=false;$('series-comment').value='';
   $('rating').style.display='none';$('rep-prompt').style.display='none';
   document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
   fields.forEach(id=>$(id).disabled=true);
@@ -567,6 +624,7 @@ $('start').onclick=()=>{
   if(standaloneRecovery()){cancelAnimationFrame(raf);mode='done';stage=null}
   if(!['idle','done'].includes(mode))return;
   if(activeRoutine)return; // During routine, can't manually start
+  autoSave(); // keep the finished exercise if it was never rated
   if(ctx){try{ctx.close()}catch(e){}}ctx=null;
   unlockAudio();keepAwake();
   beginExercise();
@@ -629,11 +687,12 @@ function advanceRoutine(){
 /* ═══════════════════════════════════════ */
 $('skip-exercise').onclick=()=>{
   if(!activeRoutine)return;
-  // During recovery, skip immediately
-  if(stage==='recovery'){cancelAnimationFrame(raf);advanceRoutine();return}
+  // During recovery, skip immediately (the finished exercise is kept)
+  if(stage==='recovery'){cancelAnimationFrame(raf);autoSave();advanceRoutine();return}
   // During active exercise, confirm
   if(!confirm('¿Saltar '+cfg.ejercicio+'?'))return;
   cancelAnimationFrame(raf);
+  awaitingRating=false;
   $('rep-prompt').style.display='none';$('rating').style.display='none';
   document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
   if(routineIndex>=activeRoutine.ejercicios.length-1){
@@ -676,7 +735,7 @@ function exerciseHTML(ex,i,total){
       </div>
     </div>
     <div class="grid">
-      <label>Ejercicio<input class="ex-name" value="${h(ex.ejercicio)}" placeholder="Nombre"></label>
+      <label class="field-wide">Ejercicio<input class="ex-name" value="${h(ex.ejercicio)}" placeholder="Nombre"></label>
       <label>Peso<input class="ex-weight" type="number" value="${ex.peso}" min="0" step="0.5"></label>
       <label>Unidad<select class="ex-unit"><option value="kg"${sel('kg',ex.unidad)}>kg</option><option value="lb"${sel('lb',ex.unidad)}>lb</option></select></label>
       <label>Repeticiones<input class="ex-reps" type="number" value="${ex.repeticiones}" min="1" max="999"></label>
@@ -843,6 +902,7 @@ function renderHistory(){
     const d=document.createElement('div');
     const total=x.repeticionesPorSerie?x.repeticionesPorSerie.reduce((p,q)=>p+q,0):null;
     d.textContent=`${x.semaforo||x.rating||''} · ${x.fecha||x.date} · ${x.ejercicio||x.exercise} · ${x.peso??x.weight} ${x.unidad||'kg'} · ${total===null?'':total+' reps reales · '}${x.series??x.sets} series`;
+    if(x.comentarios){const c=document.createElement('div');c.className='hc';c.textContent='📝 '+x.comentarios;d.append(c)}
     hEl.append(d);
   });
 }
@@ -911,17 +971,18 @@ async function syncNow(){
 $('sync-now').onclick=syncNow;
 
 /* ═══════════════════════════════════════ */
-/* RATING HANDLER (with routine support)   */
+/* SAVE EXERCISE + RATING HANDLER          */
 /* ═══════════════════════════════════════ */
-document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click',()=>{
-  if(mode!=='done'||saved)return;
-  if($('rep-prompt').style.display!=='none'&&!storeReps()){alert('Corrige las repeticiones antes de guardar.');return}
-  saved=true;$('rep-prompt').style.display='none';
-  b.classList.add('selected');
-
+function saveExercise(rating){
+  if(!awaitingRating||saved||!cfg)return null;
+  if($('rep-prompt').style.display!=='none')storeReps();
+  saved=true;awaitingRating=false;
+  $('rep-prompt').style.display='none';
+  const btn=document.querySelector('[data-rating="'+rating+'"]');if(btn)btn.classList.add('selected');
   const item={...cfg,
     repeticionesPorSerie:actualReps.slice(),
-    semaforo:b.dataset.rating,
+    comentarios:commentsText(),
+    semaforo:rating,
     fecha:new Date().toLocaleString('es-MX'),
     fechaISO:new Date().toISOString(),
     registroId:(self.crypto&&crypto.randomUUID?crypto.randomUUID():'local-'+Date.now()+'-'+Math.random().toString(36).slice(2))
@@ -929,37 +990,45 @@ document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click'
   const a=getHistory();a.unshift(item);
   try{localStorage.setItem('tempo-history',JSON.stringify(a.slice(0,1500)))}catch(e){}
   renderHistory();sendToSheet(item);
+  return item;
+}
 
-  // ── V11: Routine flow after rating ──
+// Exercise finished but never rated: keep it as green (same rule as reps: no change = complete)
+function autoSave(){
+  if(!awaitingRating||saved)return;
+  const item=saveExercise('verde');
+  if(item)$('rating-status').textContent='✓ Guardado automáticamente como VERDE.';
+}
+
+function finishRoutine(item){
+  const nombre=activeRoutine.nombre;
+  $('rating-status').textContent='🎉 Rutina "'+nombre+'" completada. Resultado: '+item.semaforo.toUpperCase();
+  activeRoutine=null;updateRoutineIndicator();
+  panel('🎉 RUTINA COMPLETADA',0,1,nombre,'#4ade80');
+  $('skip-exercise').style.display='none';
+  unlockFormForNext();
+}
+
+document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click',()=>{
+  if(!awaitingRating||saved)return;
+  if($('rep-prompt').style.display!=='none'&&!storeReps()){alert('Corrige las repeticiones antes de guardar.');return}
+  const item=saveExercise(b.dataset.rating);
+  if(!item)return;
+  const recovering=stage==='recovery'&&['running','paused'].includes(mode);
+
   if(activeRoutine){
     if(routineIndex<activeRoutine.ejercicios.length-1){
-      // More exercises — start recovery
-      $('rating').style.display='none';$('rating-status').textContent='';
-      document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
-      keepAwake();unlockAudio();
-      if(activeRoutine.recuperacion>0){begin('recovery',activeRoutine.recuperacion)}
-      else{advanceRoutine()}
+      if(recovering){
+        $('rating-status').textContent='✓ Resultado: '+item.semaforo.toUpperCase()+'. La recuperación sigue corriendo.';
+      }else{
+        // No recovery configured — go straight to the next exercise
+        keepAwake();unlockAudio();advanceRoutine();
+      }
     }else{
-      // Last exercise — routine complete!
-      const nombre=activeRoutine.nombre;
-      $('rating-status').textContent='🎉 Rutina "'+nombre+'" completada. Resultado: '+item.semaforo.toUpperCase();
-      activeRoutine=null;updateRoutineIndicator();
-      panel('🎉 RUTINA COMPLETADA',0,1,nombre,'#4ade80');
-      $('skip-exercise').style.display='none';
-      $('start').disabled=false;
-      fields.forEach(id=>$(id).disabled=false);
-      document.querySelectorAll('[data-profile]').forEach(b2=>b2.disabled=false);
+      finishRoutine(item);
     }
   }else{
-    $('rating-status').textContent='Resultado: '+item.semaforo.toUpperCase();
-    // V11: standalone recovery before the next exercise
-    if(cfg.recuperacion>0){
-      keepAwake();unlockAudio();
-      begin('recovery',cfg.recuperacion);
-      fields.forEach(id=>$(id).disabled=false);
-      document.querySelectorAll('[data-profile]').forEach(b2=>b2.disabled=false);
-      $('start').disabled=false;
-    }
+    $('rating-status').textContent='✓ Resultado: '+item.semaforo.toUpperCase()+(recovering?'. La recuperación sigue corriendo.':'');
   }
 }));
 
@@ -968,8 +1037,8 @@ document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click'
 /* ═══════════════════════════════════════ */
 $('export').onclick=()=>{
   const a=getHistory();if(!a.length){alert('Sin registros aún.');return}
-  const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas'];
-  const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo']);
+  const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas','Comentarios'];
+  const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo',x.comentarios||'']);
   const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
   const csv='\uFEFF'+[header,...records].map(row=>row.map(esc).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -979,7 +1048,7 @@ $('export').onclick=()=>{
 
 $('export-pending').onclick=()=>{
   const a=pending();if(!a.length){alert('No hay entrenamientos pendientes.');return}
-  const cols=['registroId','fecha','perfil','ejercicio','peso','unidad','series','repeticiones','repeticionesPorSerie','bajada','subida','descanso','semaforo','etiquetas'];
+  const cols=['registroId','fecha','perfil','ejercicio','peso','unidad','series','repeticiones','repeticionesPorSerie','bajada','subida','descanso','semaforo','etiquetas','comentarios'];
   const q=v=>'"'+String(v==null?'':Array.isArray(v)?v.join(' / '):v).replaceAll('"','""')+'"';
   const csv='\uFEFF'+[cols,...a.map(v=>cols.map(k=>v[k]))].map(r=>r.map(q).join(',')).join('\r\n');
   const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -1005,7 +1074,12 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 /* ═══════════════════════════════════════ */
 statusPending();
 if(navigator.onLine&&syncKey()&&pending().length)setTimeout(syncNow,1800);
-fields.forEach(id=>$(id).addEventListener('input',()=>{if(['idle','done'].includes(mode))reset()}));
+fields.forEach(id=>$(id).addEventListener('input',()=>{
+  if(!['idle','done'].includes(mode))return;
+  // Don't wipe a finished-but-unrated exercise while preparing the next one
+  if(awaitingRating&&!saved){refreshPhaseLabels();return}
+  reset();
+}));
 profileUI();reset();renderHistory();renderRoutineList();
 
 })();
