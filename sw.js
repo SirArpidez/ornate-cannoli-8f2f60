@@ -1,4 +1,4 @@
-const CACHE='metronomo-v12-offline-v1';
+const CACHE='metronomo-v13-offline-v1';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',ev=>ev.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',ev=>ev.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('metronomo-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

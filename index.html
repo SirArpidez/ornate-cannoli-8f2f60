@@ -78,9 +78,25 @@ a{color:#7dd3fc}
 textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:#fff;margin-top:5px;resize:vertical;min-height:70px}
 .comment-label{margin:4px 0 14px}
 .history .hc{color:#fbbf24;font-size:.85rem;margin-top:3px}
+
+/* ── V13: Series progress squares ── */
+.series-track{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.sbox{width:46px;height:46px;border-radius:11px;border:2px solid #475569;background:#0f172a;color:#94a3b8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums;transition:background .3s,border-color .3s,color .3s,transform .3s}
+.series-track.many .sbox{width:34px;height:34px;font-size:.85rem;border-radius:8px}
+.sbox.next{border-style:dashed;border-color:#38bdf8;color:#7dd3fc}
+.sbox.current{border-color:#38bdf8;background:#0c4a6e;color:#fff;box-shadow:0 0 0 4px #38bdf833;animation:spulse 1.6s ease-in-out infinite}
+.sbox.verde{background:#16a34a;border-color:#4ade80;color:#fff}
+.sbox.amarillo{background:#ca8a04;border-color:#fde047;color:#fff}
+.sbox.rojo{background:#b91c1c;border-color:#f87171;color:#fff}
+@keyframes spulse{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.sbox.current{animation:none}}
+.series-ratings{margin:4px 0 14px}
+.series-ratings button[data-srating="verde"].selected{background:#166534}
+.series-ratings button[data-srating="amarillo"].selected{background:#854d0e}
+.series-ratings button[data-srating="rojo"].selected{background:#991b1b}
 </style></head><body><main>
 
-<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V12</span></h1>
+<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V13</span></h1>
 
 <!-- ═══ Tab Navigation ═══ -->
 <nav class="tab-bar">
@@ -127,6 +143,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 <section class="panel" aria-label="Indicadores de entrenamiento">
 <div class="ex-title" id="ex-title"></div>
 <div class="ex-sub" id="ex-sub"></div>
+<div class="series-track" id="series-track" role="list" aria-label="Progreso de series"></div>
 <div class="phase" id="phase">LISTO</div>
 <div class="clock" id="clock" aria-live="off">0 / 8</div>
 <div class="bar" role="progressbar" aria-label="Progreso de la fase"><div class="fill" id="fill"></div></div>
@@ -154,9 +171,15 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 <input id="actual" type="number" min="0" max="999" step="1" inputmode="numeric">
 <button id="plus" type="button" aria-label="Sumar repetición">+</button>
 </div>
+<p class="muted" style="margin:4px 0 6px">¿Cómo te fue en esta serie?</p>
+<div class="ratings series-ratings">
+<button type="button" data-srating="verde"><span>🟢</span>Exitosa</button>
+<button type="button" data-srating="amarillo"><span>🟡</span>Sufrí</button>
+<button type="button" data-srating="rojo"><span>🔴</span>No lo logré</button>
+</div>
 <label class="comment-label">📝 Comentarios de la serie (opcional)
 <textarea id="series-comment" rows="2" maxlength="300" placeholder="Ej: bajé a 50 kg en la rep 6 · molestia en la rodilla"></textarea></label>
-<button id="confirm" class="primary" style="width:100%">Guardar repeticiones</button>
+<button id="confirm" class="primary" style="width:100%">Guardar serie</button>
 <p id="prompt-note" class="note"></p>
 </section>
 
@@ -233,7 +256,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 
 </div><!-- /view-routines -->
 
-<p class="note">Versión V12 offline con sincronización y rutinas. Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al terminar la última serie arranca de inmediato el tiempo de recuperación (pon 0 para desactivarlo); mientras corre puedes corregir reps, escribir comentarios y elegir el semáforo. Si no eliges color antes de que termine, se guarda como 🟢. Durante la recuperación también puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+<p class="note">Versión V13 offline con sincronización y rutinas. Los cuadritos del panel muestran en qué serie vas y se pintan con el color que eliges al terminar cada serie (si bajas las repeticiones se sugiere 🔴; puedes cambiarlo). Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al terminar la última serie arranca de inmediato el tiempo de recuperación (pon 0 para desactivarlo); mientras corre puedes corregir reps, escribir comentarios y elegir el semáforo. Si no eliges color antes de que termine, se guarda con el peor color de tus series. Durante la recuperación también puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
 
 </main><script>
 (()=>{
@@ -242,7 +265,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 /* ═══════════════════════════════════════ */
 /* VERSION                                 */
 /* ═══════════════════════════════════════ */
-const APP_VERSION='V12';
+const APP_VERSION='V13';
 document.getElementById('version-badge').textContent=APP_VERSION;
 
 /* ═══════════════════════════════════════ */
@@ -263,6 +286,10 @@ let ctx=null,wakeLock=null;
 let series=0,rep=0,actualReps=[],saved=false;
 // V12: per-series comments, which series the rep prompt refers to, exercise finished but not yet saved
 let comments=[],promptSeries=0,awaitingRating=false;
+// V13: per-series traffic light, and whether the user picked it manually
+let seriesRatings=[],seriesRatingManual=[];
+const RATING_ORDER=['verde','amarillo','rojo'];
+const RATING_DOT={verde:'🟢',amarillo:'🟡',rojo:'🔴'};
 let startedAt=0,pausedAt=0,totalPaused=0;
 
 // V11: Routine state
@@ -380,6 +407,7 @@ function panel(name,seconds,progress,subtitle,color='#38bdf8'){
   const sub=`${info.peso} ${info.unidad} · ${info.series} × ${info.repeticiones}`;
   if($('ex-title').textContent!==info.ejercicio)$('ex-title').textContent=info.ejercicio;
   if($('ex-sub').textContent!==sub)$('ex-sub').textContent=sub;
+  renderSeriesTrack(info.series);
   const exercising=(stage==='down'||stage==='up')&&['running','paused'].includes(mode);
   const isCountdown=(stage==='rest'||stage==='prep'||stage==='recovery')&&mode==='running';
 
@@ -489,14 +517,54 @@ function storeReps(){
   if(!cfg||promptSeries<1||promptSeries>cfg.series)return false;
   const n=Number($('actual').value);
   if(!Number.isInteger(n)||n<0||n>999)return false;
-  actualReps[promptSeries-1]=n;return true;
+  actualReps[promptSeries-1]=n;
+  // V13: suggest red when reps fall short, unless the user already chose a color
+  if(!seriesRatingManual[promptSeries-1])setSeriesRating(n<cfg.repeticiones?'rojo':'verde',false);
+  return true;
+}
+
+/* ── V13: series squares ── */
+function renderSeriesTrack(total){
+  const track=$('series-track');
+  const exercising=['running','paused'].includes(mode)&&(stage==='down'||stage==='up');
+  const upcoming=['running','paused'].includes(mode)&&(stage==='rest'||stage==='prep');
+  const current=exercising?series-1:-1;
+  const next=upcoming?series:-1;
+  const key=[total,current,next,seriesRatings.join(',')].join('|');
+  if(track.dataset.key===key)return;
+  track.dataset.key=key;
+  track.classList.toggle('many',total>8);
+  let html='';
+  for(let i=0;i<total;i++){
+    const r=seriesRatings[i];
+    const cls=r||(i===current?'current':i===next?'next':'');
+    const state=r?({verde:'exitosa',amarillo:'con dificultad',rojo:'no lograda'})[r]:i===current?'en curso':i===next?'siguiente':'pendiente';
+    html+=`<div class="sbox ${cls}" role="listitem" aria-label="Serie ${i+1}: ${state}">${i+1}</div>`;
+  }
+  track.innerHTML=html;
+}
+
+function setSeriesRating(r,manual){
+  if(promptSeries<1||!RATING_ORDER.includes(r))return;
+  seriesRatings[promptSeries-1]=r;
+  if(manual)seriesRatingManual[promptSeries-1]=true;
+  document.querySelectorAll('[data-srating]').forEach(b=>b.classList.toggle('selected',b.dataset.srating===r));
+  renderSeriesTrack(cfg?cfg.series:read().series);
+  if(awaitingRating)updateRatingContext();
+}
+document.querySelectorAll('[data-srating]').forEach(b=>b.addEventListener('click',()=>{
+  setSeriesRating(b.dataset.srating,true);
+  $('prompt-note').textContent='Serie '+promptSeries+' marcada '+RATING_DOT[b.dataset.srating]+'. El reloj sigue corriendo.';
+}));
+function worstSeriesRating(){
+  return seriesRatings.reduce((w,r)=>RATING_ORDER.indexOf(r)>RATING_ORDER.indexOf(w)?r:w,'verde');
 }
 
 function commentsText(){return comments.map((c,i)=>c?`S${i+1}: ${c}`:'').filter(Boolean).join(' | ')}
 function updateRatingContext(){
   if(!cfg)return;
   const c=commentsText();
-  $('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`+(c?` · 📝 ${c}`:'');
+  $('rating-context').textContent=`${cfg.ejercicio} · ${cfg.peso} ${cfg.unidad} · Reps por serie: ${actualReps.join(', ')}`+(seriesRatings.length?` · ${seriesRatings.map(r=>RATING_DOT[r]||'').join('')}`:'')+(c?` · 📝 ${c}`:'');
 }
 
 function endSet(){
@@ -507,6 +575,8 @@ function endSet(){
   $('series-number').textContent=series;
   $('actual').value=cfg.repeticiones;
   $('series-comment').value=comments[series-1]||'';
+  seriesRatingManual[series-1]=false;
+  setSeriesRating('verde',false);
   $('rep-prompt').style.display='block';
   $('prompt-note').textContent='El descanso comenzó. Puedes modificar las reps y comentarios sin detener el reloj.';
   if(series>=cfg.series){finish();return}
@@ -530,7 +600,7 @@ function finish(){
   const rec=activeRoutine?activeRoutine.recuperacion:cfg.recuperacion;
   if(hasNext&&rec>0){
     $('prompt-note').textContent='Última serie. La recuperación ya está corriendo; puedes corregir reps y comentarios.';
-    $('rating-status').textContent='La recuperación ya está corriendo. Elige un color cuando puedas; si no eliges, se guarda como 🟢 al terminar.';
+    $('rating-status').textContent='La recuperación ya está corriendo. Elige un color cuando puedas; si no eliges, se guarda con el peor color de tus series.';
     if(!activeRoutine)unlockFormForNext();
     begin('recovery',rec);
     return;
@@ -588,6 +658,7 @@ function reset(){
   cancelAnimationFrame(raf);releaseAwake();
   mode='idle';stage=null;series=0;rep=0;actualReps=[];saved=false;
   comments=[];promptSeries=0;awaitingRating=false;$('series-comment').value='';
+  seriesRatings=[];seriesRatingManual=[];
   lastSecond=-1;startedAt=0;pausedAt=0;totalPaused=0;
   // Clear routine state
   if(activeRoutine){activeRoutine=null;routineIndex=0;updateRoutineIndicator()}
@@ -611,6 +682,7 @@ function beginExercise(){
   startedAt=performance.now();pausedAt=0;totalPaused=0;
   series=0;rep=0;actualReps=[];saved=false;
   comments=[];promptSeries=0;awaitingRating=false;$('series-comment').value='';
+  seriesRatings=[];seriesRatingManual=[];
   $('rating').style.display='none';$('rep-prompt').style.display='none';
   document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
   fields.forEach(id=>$(id).disabled=true);
@@ -902,6 +974,7 @@ function renderHistory(){
     const d=document.createElement('div');
     const total=x.repeticionesPorSerie?x.repeticionesPorSerie.reduce((p,q)=>p+q,0):null;
     d.textContent=`${x.semaforo||x.rating||''} · ${x.fecha||x.date} · ${x.ejercicio||x.exercise} · ${x.peso??x.weight} ${x.unidad||'kg'} · ${total===null?'':total+' reps reales · '}${x.series??x.sets} series`;
+    if(x.semaforoPorSerie&&x.semaforoPorSerie.length)d.textContent+=' · '+x.semaforoPorSerie.map(r=>RATING_DOT[r]||'⬜').join('');
     if(x.comentarios){const c=document.createElement('div');c.className='hc';c.textContent='📝 '+x.comentarios;d.append(c)}
     hEl.append(d);
   });
@@ -982,6 +1055,8 @@ function saveExercise(rating){
   const item={...cfg,
     repeticionesPorSerie:actualReps.slice(),
     comentarios:commentsText(),
+    comentariosPorSerie:Array.from({length:cfg.series},(_,i)=>comments[i]||''),
+    semaforoPorSerie:Array.from({length:cfg.series},(_,i)=>seriesRatings[i]||'verde'),
     semaforo:rating,
     fecha:new Date().toLocaleString('es-MX'),
     fechaISO:new Date().toISOString(),
@@ -993,11 +1068,11 @@ function saveExercise(rating){
   return item;
 }
 
-// Exercise finished but never rated: keep it as green (same rule as reps: no change = complete)
+// Exercise finished but never rated: use the worst series color
 function autoSave(){
   if(!awaitingRating||saved)return;
-  const item=saveExercise('verde');
-  if(item)$('rating-status').textContent='✓ Guardado automáticamente como VERDE.';
+  const item=saveExercise(worstSeriesRating());
+  if(item)$('rating-status').textContent='✓ Guardado automáticamente como '+item.semaforo.toUpperCase()+' (según tus series).';
 }
 
 function finishRoutine(item){
@@ -1037,8 +1112,8 @@ document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click'
 /* ═══════════════════════════════════════ */
 $('export').onclick=()=>{
   const a=getHistory();if(!a.length){alert('Sin registros aún.');return}
-  const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas','Comentarios'];
-  const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo',x.comentarios||'']);
+  const header=['Fecha','Perfil','Ejercicio','Peso','Unidad','Series','Reps programadas','Reps reales por serie','Bajada (s)','Subida (s)','Descanso (s)','Semáforo','Etiquetas','Comentarios','Semáforo por serie'];
+  const records=a.map(x=>[x.fecha||x.date,x.perfil||x.profile||'Rey',x.ejercicio||x.exercise,x.peso??x.weight,x.unidad||'kg',x.series??x.sets,x.repeticiones??x.reps,(x.repeticionesPorSerie||[]).join(' / '),x.bajada??x.down,x.subida??x.up,x.descanso??x.rest,x.semaforo||x.rating,x.etiquetas||'arriba-abajo',x.comentarios||'',(x.semaforoPorSerie||[]).join(' / ')]);
   const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';
   const csv='\uFEFF'+[header,...records].map(row=>row.map(esc).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -1048,7 +1123,7 @@ $('export').onclick=()=>{
 
 $('export-pending').onclick=()=>{
   const a=pending();if(!a.length){alert('No hay entrenamientos pendientes.');return}
-  const cols=['registroId','fecha','perfil','ejercicio','peso','unidad','series','repeticiones','repeticionesPorSerie','bajada','subida','descanso','semaforo','etiquetas','comentarios'];
+  const cols=['registroId','fecha','perfil','ejercicio','peso','unidad','series','repeticiones','repeticionesPorSerie','bajada','subida','descanso','semaforo','etiquetas','comentarios','semaforoPorSerie'];
   const q=v=>'"'+String(v==null?'':Array.isArray(v)?v.join(' / '):v).replaceAll('"','""')+'"';
   const csv='\uFEFF'+[cols,...a.map(v=>cols.map(k=>v[k]))].map(r=>r.map(q).join(',')).join('\r\n');
   const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
