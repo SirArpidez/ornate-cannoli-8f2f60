@@ -79,6 +79,13 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 .comment-label{margin:4px 0 14px}
 .history .hc{color:#fbbf24;font-size:.85rem;margin-top:3px}
 
+/* ── V14: Energy metric ── */
+.energy-pill{display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #f59e0b;color:#fbbf24;border-radius:999px;padding:4px 11px;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+.energy-pill.zero{border-color:#475569;color:#94a3b8}
+.energy-total{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#3b2a0a,#1e293b);border:1px solid #f59e0b55}
+.energy-total .big{font-size:1.5rem;font-weight:850;color:#fbbf24;font-variant-numeric:tabular-nums}
+.ex-energy{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:.82rem;color:#94a3b8}
+
 /* ── V13: Series progress squares ── */
 .series-track{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .sbox{width:46px;height:46px;border-radius:11px;border:2px solid #475569;background:#0f172a;color:#94a3b8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums;transition:background .3s,border-color .3s,color .3s,transform .3s}
@@ -96,7 +103,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 .series-ratings button[data-srating="rojo"].selected{background:#991b1b}
 </style></head><body><main>
 
-<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V13</span></h1>
+<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V14</span></h1>
 
 <!-- ═══ Tab Navigation ═══ -->
 <nav class="tab-bar">
@@ -243,6 +250,10 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 <label>Nombre de la rutina<input id="routine-name-input" placeholder="Ej: Día de pierna"></label>
 <label>Recuperación entre ejercicios (s)<input id="routine-recovery" type="number" value="120" min="0" step="1"></label>
 </div>
+<div class="energy-total" aria-live="polite">
+<span>⚡ Energía de la rutina<br><span class="muted" id="routine-duration"></span></span>
+<span class="big" id="routine-energy">0</span>
+</div>
 </div>
 <div id="exercises-container"></div>
 <div class="actions" style="margin:14px 0">
@@ -256,7 +267,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 
 </div><!-- /view-routines -->
 
-<p class="note">Versión V13 offline con sincronización y rutinas. Los cuadritos del panel muestran en qué serie vas y se pintan con el color que eliges al terminar cada serie (si bajas las repeticiones se sugiere 🔴; puedes cambiarlo). Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al terminar la última serie arranca de inmediato el tiempo de recuperación (pon 0 para desactivarlo); mientras corre puedes corregir reps, escribir comentarios y elegir el semáforo. Si no eliges color antes de que termine, se guarda con el peor color de tus series. Durante la recuperación también puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+<p class="note">Versión V14 offline con sincronización y rutinas. ⚡ Energía = peso (kg) × tiempo bajo tensión (series × reps × (bajada + subida)) ÷ 1000; los descansos no suman energía, solo duración. En mancuernas usa siempre el mismo criterio de peso (una o las dos) para que las rutinas sean comparables. Los cuadritos del panel muestran en qué serie vas y se pintan con el color que eliges al terminar cada serie (si bajas las repeticiones se sugiere 🔴; puedes cambiarlo). Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al terminar la última serie arranca de inmediato el tiempo de recuperación (pon 0 para desactivarlo); mientras corre puedes corregir reps, escribir comentarios y elegir el semáforo. Si no eliges color antes de que termine, se guarda con el peor color de tus series. Durante la recuperación también puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
 
 </main><script>
 (()=>{
@@ -265,7 +276,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 /* ═══════════════════════════════════════ */
 /* VERSION                                 */
 /* ═══════════════════════════════════════ */
-const APP_VERSION='V13';
+const APP_VERSION='V14';
 document.getElementById('version-badge').textContent=APP_VERSION;
 
 /* ═══════════════════════════════════════ */
@@ -795,6 +806,43 @@ const defaultExercise=()=>({
   bajada:3,subida:1,descanso:80,preparacion:15,etiquetas:'arriba-abajo'
 });
 
+/* ── V14: ENERGY METRIC ── */
+const LB_TO_KG=0.45359237;
+function exerciseTUT(ex){return Math.max(0,(+ex.series||0)*(+ex.repeticiones||0)*((+ex.bajada||0)+(+ex.subida||0)))}
+function exerciseEnergy(ex){
+  const kg=(+ex.peso||0)*(ex.unidad==='lb'?LB_TO_KG:1);
+  return kg*exerciseTUT(ex)/1000;
+}
+// Estimated seconds: prep + all sets + rests between sets
+function exerciseDuration(ex){
+  const s=Math.max(1,+ex.series||1);
+  return (+ex.preparacion||0)+exerciseTUT(ex)+(s-1)*(+ex.descanso||0);
+}
+function routineEnergy(exs){return exs.reduce((a,e)=>a+exerciseEnergy(e),0)}
+function routineDuration(exs,recovery){
+  return exs.reduce((a,e)=>a+exerciseDuration(e),0)+Math.max(0,exs.length-1)*(+recovery||0);
+}
+const fmtEnergy=v=>(Math.round(v*10)/10).toLocaleString('es-MX',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtMin=s=>'~'+Math.max(1,Math.round(s/60))+' min';
+function energyPill(v){return `<span class="energy-pill${v>0?'':' zero'}">⚡ ${fmtEnergy(v)}</span>`}
+
+function exerciseInfoHTML(ex){
+  const e=exerciseEnergy(ex);
+  return `${energyPill(e)}<span>${Math.round(exerciseTUT(ex))} s bajo tensión · ${fmtMin(exerciseDuration(ex))}${e>0?'':' · sin peso, no suma energía'}</span>`;
+}
+
+// Live refresh of every exercise card + routine total while editing
+function updateEditorEnergy(){
+  const exs=readEditorExercises();
+  const cards=$('exercises-container').querySelectorAll('.exercise-item');
+  exs.forEach((ex,i)=>{const el=cards[i]&&cards[i].querySelector('.ex-energy');if(el)el.innerHTML=exerciseInfoHTML(ex)});
+  $('routine-energy').textContent='⚡ '+fmtEnergy(routineEnergy(exs));
+  $('routine-duration').textContent=`${exs.length} ejercicio${exs.length===1?'':'s'} · ${fmtMin(routineDuration(exs,$('routine-recovery').value))}`;
+}
+$('exercises-container').addEventListener('input',updateEditorEnergy);
+$('exercises-container').addEventListener('change',updateEditorEnergy);
+$('routine-recovery').addEventListener('input',updateEditorEnergy);
+
 function exerciseHTML(ex,i,total){
   const sel=(field,val)=>val===field?' selected':'';
   return `<div class="card exercise-item" data-index="${i}">
@@ -818,6 +866,7 @@ function exerciseHTML(ex,i,total){
       <label>Preparación (s)<input class="ex-prep" type="number" value="${ex.preparacion}" min="0"></label>
       <label>Etiquetas<select class="ex-labels"><option value="arriba-abajo"${sel('arriba-abajo',ex.etiquetas)}>Arriba / Abajo</option><option value="jala-libera"${sel('jala-libera',ex.etiquetas)}>Jala / Libera</option><option value="empuja-libera"${sel('empuja-libera',ex.etiquetas)}>Empuja / Libera</option></select></label>
     </div>
+    <div class="ex-energy">${exerciseInfoHTML(ex)}</div>
   </div>`;
 }
 
@@ -825,8 +874,8 @@ function routineCardHTML(r){
   const exNames=r.ejercicios.map(e=>e.ejercicio||'(sin nombre)').join(', ');
   const n=r.ejercicios.length;
   return `<div class="card routine-card">
-    <strong>${h(r.nombre)}</strong>
-    <p class="muted">${n} ejercicio${n===1?'':'s'} · ${r.recuperacion}s recuperación</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>${h(r.nombre)}</strong>${energyPill(routineEnergy(r.ejercicios))}</div>
+    <p class="muted">${n} ejercicio${n===1?'':'s'} · ${r.recuperacion}s recuperación · ${fmtMin(routineDuration(r.ejercicios,r.recuperacion))}</p>
     <p class="muted" style="font-size:.8rem">${h(exNames)}</p>
     <div class="actions" style="margin-top:10px">
       <button class="primary start-routine" data-id="${r.id}" type="button">▶ Iniciar</button>
@@ -853,6 +902,7 @@ function readEditorExercises(){
 
 function renderEditorExercises(exercises){
   $('exercises-container').innerHTML=exercises.map((ex,i)=>exerciseHTML(ex,i,exercises.length)).join('');
+  updateEditorEnergy();
 }
 
 function renderRoutineList(){
