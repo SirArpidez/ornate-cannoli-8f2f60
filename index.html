@@ -49,18 +49,25 @@ button:disabled{opacity:.42}
 .history>div{padding:9px 0;border-bottom:1px solid #334155}
 a{color:#7dd3fc}
 
-/* ── V11: Navigation ── */
+/* ── V11/V16: Header & Navigation ── */
+.app-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px}
+.app-header h1{margin:0}
+.profile-pill{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:7px 12px;font-size:.86rem;font-weight:700;white-space:nowrap}
 .tab-bar{display:flex;gap:4px;background:#0f172a;border-radius:14px;padding:4px;margin-bottom:16px;border:1px solid #334155}
-.tab{flex:1;padding:11px 8px;border-radius:11px;background:transparent;color:#94a3b8;font-weight:700;font-size:.95rem;transition:background .2s,color .2s;text-align:center}
+.tab{flex:1;padding:11px 6px;border-radius:11px;background:transparent;color:#94a3b8;font-weight:700;font-size:.9rem;transition:background .2s,color .2s;text-align:center;white-space:nowrap}
 .tab.active{background:#334155;color:#f8fafc}
 .view{display:none}.view.active{display:block}
 
 /* ── V11: Version badge ── */
 .version-badge{display:inline-block;background:#334155;color:#94a3b8;font-size:.72rem;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;font-weight:600;letter-spacing:.04em}
 
-/* ── V11: Routine indicator ── */
-.routine-indicator{background:linear-gradient(135deg,#1e3a5f,#172337);border:1px solid #38bdf8;border-radius:14px;padding:12px 16px;margin:0 0 14px;text-align:center;font-weight:700;color:#7dd3fc;font-size:.95rem}
+/* ── V11/V16: Routine indicator & chain ── */
+.routine-indicator{background:linear-gradient(135deg,#1e3a5f,#172337);border:1px solid #38bdf8;border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:center;font-weight:700;color:#7dd3fc;font-size:.95rem}
 .routine-indicator .ri-sub{font-size:.85rem;color:#94a3b8;margin-top:4px;font-weight:400}
+.ri-chain{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.ri-step{font-size:.78rem;padding:4px 9px;border-radius:999px;background:#0f172a;border:1px solid #334155;color:#94a3b8;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri-step.done{background:#14532d;border-color:#4ade80;color:#bbf7d0}
+.ri-step.current{background:#075985;border-color:#38bdf8;color:#f8fafc;font-weight:800}
 
 /* ── V11: Routine editor ── */
 .exercise-item{border-left:3px solid #38bdf8}
@@ -128,18 +135,24 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 .series-ratings button[data-srating="rojo"].selected{background:#991b1b}
 </style></head><body><main>
 
-<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V15</span></h1>
+<header class="app-header">
+<h1>🏋️ Metrónomo <span class="version-badge" id="version-badge">V16</span></h1>
+<button class="profile-pill" id="header-profile" type="button" title="Cambiar perfil">👑 Rey</button>
+</header>
 
 <!-- ═══ Tab Navigation ═══ -->
-<nav class="tab-bar">
-<button class="tab active" data-view="metronome" type="button">🏋️ Metrónomo</button>
-<button class="tab" data-view="routines" type="button">📋 Rutinas</button>
+<nav class="tab-bar" role="tablist">
+<button class="tab active" data-view="display" type="button" role="tab" aria-selected="true">⏱️ Display</button>
+<button class="tab" data-view="config" type="button" role="tab" aria-selected="false">⚙️ Ejercicio</button>
+<button class="tab" data-view="routines" type="button" role="tab" aria-selected="false">📋 Rutinas</button>
 </nav>
 
+<datalist id="known-exercises"></datalist>
+
 <!-- ══════════════════════════════════════ -->
-<!-- VIEW: METRÓNOMO                        -->
+<!-- VIEW: DISPLAY                          -->
 <!-- ══════════════════════════════════════ -->
-<div class="view active" id="view-metronome">
+<div class="view active" id="view-display">
 
 <!-- V15: interrupted routine (e.g. iPhone reloaded the app) -->
 <section class="card resume-card" id="resume-routine" hidden>
@@ -151,37 +164,12 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 </div>
 </section>
 
-<datalist id="known-exercises"></datalist>
-
 <!-- Routine progress indicator (hidden when not in routine) -->
 <div id="routine-indicator" class="routine-indicator" style="display:none">
-📋 <span id="ri-name"></span> · Ejercicio <span id="ri-progress"></span>
+<div>📋 <span id="ri-name"></span> · Ejercicio <span id="ri-progress"></span></div>
 <div class="ri-sub" id="ri-current"></div>
+<div class="ri-chain" id="ri-chain"></div>
 </div>
-
-<!-- Profile selector -->
-<section class="card"><strong>👑 ¿Quién entrena?</strong>
-<div class="choice" style="margin-top:11px">
-<button data-profile="Rey" type="button">👑 Rey</button>
-<button data-profile="Príncipe" type="button">🤴 Príncipe</button>
-</div>
-<p class="muted" id="profile-caption"></p>
-</section>
-
-<!-- Exercise config -->
-<section class="card"><div class="grid">
-<label class="field-wide">Ejercicio<input id="exercise" value="Sentadilla" list="known-exercises" autocomplete="off"></label>
-<label>Peso<input id="weight" type="number" value="60" min="0" step="0.5"><span class="max-hint" id="weight-max"></span></label>
-<label>Unidad de peso<select id="unit"><option value="kg">Kilogramos (kg)</option><option value="lb">Libras (lb)</option></select></label>
-<label>Repeticiones programadas<input id="reps" type="number" value="8" min="1" max="999" step="1"></label>
-<label><span id="down-label">Abajo (s)</span><input id="down" type="number" value="3" min="0.5" step="0.5"></label>
-<label><span id="up-label">Arriba (s)</span><input id="up" type="number" value="1" min="0.5" step="0.5"></label>
-<label>Etiquetas de movimiento<select id="labels"><option value="arriba-abajo">Arriba / Abajo</option><option value="jala-libera">Jala / Libera</option><option value="empuja-libera">Empuja / Libera</option></select></label>
-<label>Series<input id="sets" type="number" value="3" min="1" max="99" step="1"></label>
-<label>Descanso (s)<input id="rest" type="number" value="80" min="0" step="1"></label>
-<label>Preparación inicial (s)<input id="prep" type="number" value="15" min="0" step="1"></label>
-<label>Recuperación al terminar (s)<input id="recovery" type="number" value="120" min="0" step="1"></label>
-</div></section>
 
 <!-- Metronome panel -->
 <section class="panel" id="main-panel" aria-label="Indicadores de entrenamiento">
@@ -198,14 +186,13 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 
 <p class="record-toast" id="record-toast" role="status" hidden></p>
 <p class="audio-warn" id="audio-status" role="alert" hidden>🔇 Toca aquí para reactivar el sonido</p>
-<p class="note" id="awake-status">Pantalla: pendiente de iniciar.</p>
 
 <!-- Action buttons -->
 <div class="actions">
-<button class="primary" id="start">▶ Iniciar</button>
-<button class="secondary" id="pause" disabled>Pausar</button>
-<button class="secondary" id="reset">Reiniciar</button>
-<button class="secondary" id="skip-exercise" style="display:none">⏭ Saltar ejercicio</button>
+<button class="primary" id="start" type="button">▶ Iniciar</button>
+<button class="secondary" id="pause" type="button" disabled>Pausar</button>
+<button class="secondary" id="reset" type="button">Reiniciar</button>
+<button class="secondary" id="skip-exercise" type="button" style="display:none">⏭ Saltar ejercicio</button>
 </div>
 
 <!-- Rep prompt -->
@@ -225,7 +212,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 </div>
 <label class="comment-label">📝 Comentarios de la serie (opcional)
 <textarea id="series-comment" rows="2" maxlength="300" placeholder="Ej: bajé a 50 kg en la rep 6 · molestia en la rodilla"></textarea></label>
-<button id="confirm" class="primary" style="width:100%">Guardar serie</button>
+<button id="confirm" class="primary" type="button" style="width:100%">Guardar serie</button>
 <p id="prompt-note" class="note"></p>
 </section>
 
@@ -234,11 +221,55 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 <h2>¿Cómo sentiste el ejercicio?</h2>
 <p id="rating-context" class="muted"></p>
 <div class="ratings">
-<button data-rating="verde"><span>🟢</span>Sin problemas</button>
-<button data-rating="amarillo"><span>🟡</span>Con dificultad</button>
-<button data-rating="rojo"><span>🔴</span>No completé</button>
+<button type="button" data-rating="verde"><span>🟢</span>Sin problemas</button>
+<button type="button" data-rating="amarillo"><span>🟡</span>Con dificultad</button>
+<button type="button" data-rating="rojo"><span>🔴</span>No completé</button>
 </div>
 <p id="rating-status" class="muted"></p>
+</section>
+
+<p class="note" id="awake-status">Pantalla: pendiente de iniciar.</p>
+
+</div><!-- /view-display -->
+
+<!-- ══════════════════════════════════════ -->
+<!-- VIEW: EJERCICIO (DEFINICIÓN Y AJUSTES) -->
+<!-- ══════════════════════════════════════ -->
+<div class="view" id="view-config">
+
+<div id="config-routine-lock" class="routine-indicator" style="display:none">
+📋 Rutina en curso: <span id="crl-name"></span>
+<div class="ri-sub">Los campos muestran el ejercicio actual y están bloqueados hasta terminar o reiniciar.</div>
+</div>
+
+<!-- Profile selector -->
+<section class="card"><strong>👑 ¿Quién entrena?</strong>
+<div class="choice" style="margin-top:11px">
+<button data-profile="Rey" type="button">👑 Rey</button>
+<button data-profile="Príncipe" type="button">🤴 Príncipe</button>
+</div>
+<p class="muted" id="profile-caption"></p>
+</section>
+
+<!-- Exercise config -->
+<section class="card">
+<h2 style="margin:0 0 12px;font-size:1.15rem">⚙️ Definir ejercicio</h2>
+<div class="grid">
+<label class="field-wide">Ejercicio<input id="exercise" value="Sentadilla" list="known-exercises" autocomplete="off"></label>
+<label>Peso<input id="weight" type="number" value="60" min="0" step="0.5"><span class="max-hint" id="weight-max"></span></label>
+<label>Unidad de peso<select id="unit"><option value="kg">Kilogramos (kg)</option><option value="lb">Libras (lb)</option></select></label>
+<label>Repeticiones programadas<input id="reps" type="number" value="8" min="1" max="999" step="1"></label>
+<label><span id="down-label">Abajo (s)</span><input id="down" type="number" value="3" min="0.5" step="0.5"></label>
+<label><span id="up-label">Arriba (s)</span><input id="up" type="number" value="1" min="0.5" step="0.5"></label>
+<label>Etiquetas de movimiento<select id="labels"><option value="arriba-abajo">Arriba / Abajo</option><option value="jala-libera">Jala / Libera</option><option value="empuja-libera">Empuja / Libera</option></select></label>
+<label>Series<input id="sets" type="number" value="3" min="1" max="99" step="1"></label>
+<label>Descanso (s)<input id="rest" type="number" value="80" min="0" step="1"></label>
+<label>Preparación inicial (s)<input id="prep" type="number" value="15" min="0" step="1"></label>
+<label>Recuperación al terminar (s)<input id="recovery" type="number" value="120" min="0" step="1"></label>
+</div>
+<div class="actions" style="margin-top:14px">
+<button class="primary" id="start-from-config" type="button" style="width:100%">▶ Iniciar en Display</button>
+</div>
 </section>
 
 <!-- Sync -->
@@ -264,7 +295,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 <!-- History -->
 <section class="card history" id="history"></section>
 
-</div><!-- /view-metronome -->
+</div><!-- /view-config -->
 
 <!-- ══════════════════════════════════════ -->
 <!-- VIEW: RUTINAS                          -->
@@ -312,7 +343,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 
 </div><!-- /view-routines -->
 
-<p class="note">Versión V15 offline con sincronización y rutinas. Colores: 🟠 preparación, 🩵 turquesa descanso, 🟣 recuperación; cada una con su propio pitido. Si el teléfono se bloquea o cambias de app, al volver aparece un aviso: toca la pantalla una vez y el sonido se reactiva. Si el iPhone recarga la app a media rutina, podrás continuarla desde el ejercicio donde ibas. 🏆 Tus pesos máximos se guardan en este teléfono y se usan por defecto al escribir el nombre de un ejercicio. ⚡ Energía = peso (kg) × tiempo bajo tensión (series × reps × (bajada + subida)) ÷ 1000; los descansos no suman energía, solo duración. En mancuernas usa siempre el mismo criterio de peso (una o las dos) para que las rutinas sean comparables. Los cuadritos del panel muestran en qué serie vas y se pintan con el color que eliges al terminar cada serie (si bajas las repeticiones se sugiere 🔴; puedes cambiarlo). Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline. El último pitido de cada serie es diferente. El descanso comienza inmediatamente al terminar cada serie. Puedes ajustar las repeticiones durante el descanso; si no haces cambios se registran todas las programadas. La siguiente serie empieza automáticamente al terminar el descanso. Al terminar la última serie arranca de inmediato el tiempo de recuperación (pon 0 para desactivarlo); mientras corre puedes corregir reps, escribir comentarios y elegir el semáforo. Si no eliges color antes de que termine, se guarda con el peor color de tus series. Durante la recuperación también puedes configurar el siguiente ejercicio y pulsar Iniciar. Si el iPhone bloquea la pantalla, revisa su configuración de bloqueo automático.</p>
+<p class="note">Versión V16 offline con Display separado, definición de ejercicios, sincronización y rutinas encadenadas. Colores: 🟠 preparación, 🩵 turquesa descanso, 🟣 recuperación; cada una con su propio pitido. Durante una rutina verás toda la cadena de ejercicios en el Display y pasarán automáticamente uno tras otro (o toca «▶ Siguiente ejercicio» durante la recuperación). Si el teléfono se bloquea o cambias de app, el reloj sigue el tiempo real y al volver aparece un aviso para reactivar el sonido con un toque. Si el iPhone recarga la app a media rutina, podrás continuarla desde el ejercicio donde ibas. 🏆 Tus pesos máximos se guardan en este teléfono y se usan por defecto al escribir el nombre de un ejercicio. ⚡ Energía = peso (kg) × tiempo bajo tensión (series × reps × (bajada + subida)) ÷ 1000; los descansos no suman energía, solo duración. Los cuadritos del panel muestran en qué serie vas y se pintan con el color que eliges al terminar cada serie (si bajas las repeticiones se sugiere 🔴; puedes cambiarlo). Se instala desde un sitio HTTPS; abrir un HTML descargado no activa el modo offline.</p>
 
 </main><script>
 (()=>{
@@ -321,7 +352,7 @@ textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:12px;borde
 /* ═══════════════════════════════════════ */
 /* VERSION                                 */
 /* ═══════════════════════════════════════ */
-const APP_VERSION='V15';
+const APP_VERSION='V16';
 document.getElementById('version-badge').textContent=APP_VERSION;
 
 /* ═══════════════════════════════════════ */
@@ -348,8 +379,8 @@ const RATING_ORDER=['verde','amarillo','rojo'];
 const RATING_DOT={verde:'🟢',amarillo:'🟡',rojo:'🔴'};
 let startedAt=0,pausedAt=0,totalPaused=0;
 
-// V11: Routine state
-let activeRoutine=null;   // routine object during execution
+// V11/V16: Routine state
+let activeRoutine=null;   // routine object during execution (cloned & normalized)
 let routineIndex=0;       // current exercise index in routine
 let editingRoutineId=null; // id of routine being edited (null=new)
 let finaleShown=false;    // V15: routine-of-the-day finished screen
@@ -360,15 +391,21 @@ const standaloneRecovery=()=>stage==='recovery'&&!activeRoutine&&['running','pau
 /* ═══════════════════════════════════════ */
 /* NAVIGATION                              */
 /* ═══════════════════════════════════════ */
-function switchView(name){
+function switchView(name,scrollTop=false){
+  const target=$('view-'+name);if(!target)return;
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  $('view-'+name).classList.add('active');
-  document.querySelector('[data-view="'+name+'"]').classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{
+    const on=t.dataset.view===name;
+    t.classList.toggle('active',on);
+    t.setAttribute('aria-selected',String(on));
+  });
+  target.classList.add('active');
+  if(scrollTop)window.scrollTo(0,0);
 }
 document.querySelectorAll('.tab').forEach(btn=>{
   btn.addEventListener('click',()=>switchView(btn.dataset.view));
 });
+$('header-profile').addEventListener('click',()=>switchView('config',true));
 
 /* ═══════════════════════════════════════ */
 /* PROFILE                                 */
@@ -379,6 +416,7 @@ function profileUI(){
     b.setAttribute('aria-pressed',String(b.dataset.profile===activeProfile));
   });
   $('profile-caption').textContent='Perfil seleccionado: '+activeProfile;
+  $('header-profile').textContent=(activeProfile==='Príncipe'?'🤴 ':'👑 ')+activeProfile;
 }
 document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>{
   if(!['idle','done'].includes(mode)&&!standaloneRecovery())return;
@@ -388,20 +426,48 @@ document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click
 }));
 
 /* ═══════════════════════════════════════ */
-/* FORM READING                            */
+/* FORM READING & NORMALIZATION            */
 /* ═══════════════════════════════════════ */
+function numOr(v,fallback,min=0){
+  if(v===''||v===null||v===undefined)return fallback;
+  const n=Number(v);
+  return Number.isFinite(n)?Math.max(min,n):fallback;
+}
 function val(id,min){const n=Number($(id).value);return Number.isFinite(n)?Math.max(min,n):min}
 function read(){return{
   perfil:activeProfile,
   ejercicio:$('exercise').value.trim()||'Ejercicio',
-  peso:val('weight',0),unidad:$('unit').value,
+  peso:val('weight',0),unidad:$('unit').value==='lb'?'lb':'kg',
   repeticiones:Math.floor(val('reps',1)),
   series:Math.floor(val('sets',1)),
   bajada:val('down',.5),subida:val('up',.5),
   descanso:val('rest',0),preparacion:val('prep',0),
   recuperacion:Math.floor(val('recovery',0)),
-  etiquetas:$('labels').value
+  etiquetas:phaseLabels[$('labels').value]?$('labels').value:'arriba-abajo'
 }}
+function getRoutineRecovery(r){return r?Math.floor(numOr(r.recuperacion,0,0)):0}
+function normalizeExercise(ex,fallbackRecovery=0){
+  const e=ex||{};
+  return{
+    perfil:activeProfile,
+    ejercicio:String(e.ejercicio||'').trim()||'Ejercicio',
+    peso:numOr(e.peso,0,0),
+    unidad:e.unidad==='lb'?'lb':'kg',
+    repeticiones:Math.floor(numOr(e.repeticiones,8,1)),
+    series:Math.floor(numOr(e.series,3,1)),
+    bajada:numOr(e.bajada,3,.5),
+    subida:numOr(e.subida,1,.5),
+    descanso:numOr(e.descanso,80,0),
+    preparacion:numOr(e.preparacion,15,0),
+    recuperacion:Math.floor(numOr(fallbackRecovery,0,0)),
+    etiquetas:phaseLabels[e.etiquetas]?e.etiquetas:'arriba-abajo'
+  };
+}
+function cloneRoutine(r){
+  const rec=getRoutineRecovery(r);
+  const exs=(Array.isArray(r.ejercicios)?r.ejercicios:[]).map(e=>normalizeExercise(e,rec));
+  return{...r,nombre:String(r.nombre||'Rutina'),recuperacion:rec,ejercicios:exs};
+}
 
 /* ═══════════════════════════════════════ */
 /* AUDIO (V15: self-healing)               */
@@ -512,7 +578,7 @@ $('audio-status').addEventListener('click',()=>{ensureAudio(true);setTimeout(()=
 /* TIMER DISPLAY                           */
 /* ═══════════════════════════════════════ */
 function formatTime(seconds){const s=Math.max(0,Math.floor(seconds));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function elapsedSeconds(){if(!startedAt)return 0;const now=pausedAt||performance.now();return Math.max(0,(now-startedAt-totalPaused)/1000)}
+function elapsedSeconds(){if(!startedAt)return 0;const now=pausedAt||Date.now();return Math.max(0,(now-startedAt-totalPaused)/1000)}
 
 const STAGE_COLOR={prep:'#f97316',rest:'#2dd4bf',recovery:'#a78bfa',down:'#38bdf8',up:'#4ade80'};
 function panel(name,seconds,progress,subtitle,color='#38bdf8'){
@@ -555,7 +621,7 @@ function panel(name,seconds,progress,subtitle,color='#38bdf8'){
     const next=activeRoutine.ejercicios[routineIndex+1];
     stageNote=next?'Siguiente: '+next.ejercicio+' · '+next.peso+' '+next.unidad:'';
   }else if(stage==='recovery'){
-    stageNote='Configura el siguiente ejercicio · Iniciar para empezar ya';
+    stageNote='Configura el siguiente ejercicio en ⚙️ Ejercicio · Iniciar para empezar ya';
   }else if(mode==='confirm') stageNote='Confirma las repeticiones reales';
   else if(stage==='rest') stageNote='Próxima serie al terminar el descanso';
   else if(stage==='prep') stageNote='Preparación para empezar';
@@ -570,11 +636,37 @@ function panel(name,seconds,progress,subtitle,color='#38bdf8'){
 /* ═══════════════════════════════════════ */
 /* TIMER ENGINE                            */
 /* ═══════════════════════════════════════ */
+function updateSkipButton(){
+  const btn=$('skip-exercise');
+  if(!activeRoutine){btn.style.display='none';return}
+  btn.style.display='';
+  if(stage==='recovery'){
+    btn.className='primary';
+    btn.textContent='▶ Siguiente ejercicio';
+  }else{
+    btn.className='secondary';
+    btn.textContent='⏭ Saltar ejercicio';
+  }
+}
+
+function updateConfigStartButton(){
+  const btn=$('start-from-config');if(!btn)return;
+  if(activeRoutine){
+    btn.textContent='⏱️ Ver rutina en Display';
+  }else if(['running','paused'].includes(mode)&&!standaloneRecovery()){
+    btn.textContent='⏱️ Volver al Display';
+  }else{
+    btn.textContent='▶ Iniciar en Display';
+  }
+}
+
 function begin(kind,duration){
   cancelAnimationFrame(raf); // V15: never two timer loops at once
-  stage=kind;remaining=duration;deadline=performance.now()+duration*1000;
+  stage=kind;remaining=duration;deadline=Date.now()+duration*1000;
   lastSecond=-1;mode='running';
   $('pause').disabled=false;$('pause').textContent='Pausar';
+  updateSkipButton();
+  updateConfigStartButton();
   ensureAudio(false);        // V15: verify audio at every stage / series
   if(kind==='down'||kind==='up')beep(kind);
   tick();
@@ -591,8 +683,8 @@ function completeStage(){
   if(stage==='prep'){startSet();return}
   if(stage==='rest'){startSet();return}
   if(stage==='recovery'){
-    if(activeRoutine){autoSave();advanceRoutine()}
-    else{autoSave();endStandaloneRecovery()}
+    if(activeRoutine){safeAutoSave();advanceRoutine()}
+    else{safeAutoSave();endStandaloneRecovery()}
     return;
   }
   if(stage==='down'){begin('up',cfg.subida);return}
@@ -607,8 +699,9 @@ let lastTickAt=0;
 function tick(){
   cancelAnimationFrame(raf);
   if(mode!=='running')return;
-  lastTickAt=performance.now();
-  let ms=deadline-performance.now();
+  const now=Date.now();
+  lastTickAt=now;
+  let ms=deadline-now;
   let sec=Math.max(0,ms/1000);
   if(ms<=0){completeStage();return}
 
@@ -619,11 +712,11 @@ function tick(){
   };
   const duration=stage==='prep'?cfg.preparacion
     :stage==='rest'?cfg.descanso
-    :stage==='recovery'?(activeRoutine?activeRoutine.recuperacion:cfg.recuperacion)
+    :stage==='recovery'?(activeRoutine?getRoutineRecovery(activeRoutine):cfg.recuperacion)
     :stage==='down'?cfg.bajada:cfg.subida;
   const color=STAGE_COLOR[stage]||'#38bdf8';
 
-  panel(names[stage],sec,1-sec/duration,
+  panel(names[stage],sec,duration>0?1-sec/duration:1,
     `Serie ${series}/${cfg.series} · Rep ${rep||0}/${cfg.repeticiones}`,color);
 
   const currentSec=Math.ceil(sec);
@@ -631,9 +724,9 @@ function tick(){
   lastSecond=currentSec;
   raf=requestAnimationFrame(tick);
 }
-// V15 watchdog: if requestAnimationFrame stalls (screen lock, app switch, iOS
-// throttling) keep the timer moving instead of freezing a stage
-setInterval(()=>{if(mode==='running'&&performance.now()-lastTickAt>700)tick()},500);
+// V15/V16 watchdog: if requestAnimationFrame stalls (screen lock, app switch, iOS
+// throttling) keep the timer moving using wall-clock Date.now()
+setInterval(()=>{if(mode==='running'&&Date.now()-lastTickAt>700)tick()},500);
 
 /* ═══════════════════════════════════════ */
 /* SET COMPLETION                          */
@@ -712,6 +805,7 @@ function unlockFormForNext(){
   fields.forEach(id=>$(id).disabled=false);
   document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
   $('start').disabled=false;
+  updateConfigStartButton();
 }
 
 function finish(){
@@ -720,18 +814,19 @@ function finish(){
   $('rating').style.display='block';
   updateRatingContext();
 
-  // V15: routine flow
+  // V15/V16: routine flow
   if(activeRoutine){
     if(routineIndex>=activeRoutine.ejercicios.length-1){routineFinale();return}
     beep('done');
+    const rec=getRoutineRecovery(activeRoutine);
     persistRoutine(routineIndex+1); // if the app reloads now, resume at the next exercise
-    if(activeRoutine.recuperacion>0){
+    if(rec>0){
       $('prompt-note').textContent='Última serie. La recuperación ya está corriendo; puedes corregir reps y comentarios.';
       $('rating-status').textContent='La recuperación ya está corriendo. Elige un color cuando puedas; si no eliges, se guarda con el peor color de tus series.';
-      begin('recovery',activeRoutine.recuperacion);
+      begin('recovery',rec);
     }else{
       // No recovery configured: save with the series colors and keep going (never stall)
-      autoSave();advanceRoutine();
+      safeAutoSave();advanceRoutine();
     }
     return;
   }
@@ -773,7 +868,7 @@ function routineFinale(){
 
 function endRoutineState(){
   activeRoutine=null;routineIndex=0;persistRoutine();updateRoutineIndicator();
-  $('skip-exercise').style.display='none';
+  updateSkipButton();
   unlockFormForNext();
 }
 
@@ -782,7 +877,8 @@ function endStandaloneRecovery(){
   cancelAnimationFrame(raf);releaseAwake();beep('done');
   mode='done';stage=null;
   $('pause').disabled=true;$('pause').textContent='Pausar';
-  panel('¡A POR EL SIGUIENTE!',0,1,'Recuperación terminada. Configura el siguiente ejercicio y pulsa Iniciar.','#4ade80');
+  updateConfigStartButton();
+  panel('¡A POR EL SIGUIENTE!',0,1,'Recuperación terminada. Configura el siguiente ejercicio en ⚙️ Ejercicio y pulsa Iniciar.','#4ade80');
 }
 
 /* ═══════════════════════════════════════ */
@@ -816,7 +912,7 @@ function refreshPhaseLabels(){
 function reset(force){
   // V15: don't kill a running routine by accident
   if(activeRoutine&&force!==true&&!confirm('¿Terminar la rutina «'+activeRoutine.nombre+'» en curso?'))return;
-  autoSave(); // a finished-but-unrated exercise is never lost
+  safeAutoSave(); // a finished-but-unrated exercise is never lost
   cancelAnimationFrame(raf);releaseAwake();
   finaleShown=false;
   mode='idle';stage=null;series=0;rep=0;actualReps=[];saved=false;
@@ -825,10 +921,11 @@ function reset(force){
   lastSecond=-1;startedAt=0;pausedAt=0;totalPaused=0;
   // Clear routine state
   if(activeRoutine){activeRoutine=null;routineIndex=0;persistRoutine();updateRoutineIndicator()}
-  $('skip-exercise').style.display='none';
+  updateSkipButton();
   fields.forEach(id=>$(id).disabled=false);
   document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=false);
   $('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pausar';
+  updateConfigStartButton();
   $('rep-prompt').style.display='none';$('rating').style.display='none';
   // Clear selected ratings
   document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
@@ -842,9 +939,14 @@ function reset(force){
 /* START / PAUSE / RESET HANDLERS          */
 /* ═══════════════════════════════════════ */
 function beginExercise(){
-  cfg=read();
+  // V16: during a routine, always build cfg directly from activeRoutine so hidden inputs can never corrupt it
+  if(activeRoutine&&activeRoutine.ejercicios[routineIndex]){
+    cfg=normalizeExercise(activeRoutine.ejercicios[routineIndex],getRoutineRecovery(activeRoutine));
+  }else{
+    cfg=read();
+  }
   finaleShown=false;
-  startedAt=performance.now();pausedAt=0;totalPaused=0;
+  startedAt=Date.now();pausedAt=0;totalPaused=0;
   series=0;rep=0;actualReps=[];saved=false;
   comments=[];promptSeries=0;awaitingRating=false;$('series-comment').value='';
   seriesRatings=[];seriesRatingManual=[];
@@ -853,29 +955,35 @@ function beginExercise(){
   fields.forEach(id=>$(id).disabled=true);
   document.querySelectorAll('[data-profile]').forEach(b=>b.disabled=true);
   $('start').disabled=true;
+  updateConfigStartButton();
   if(cfg.preparacion>0)begin('prep',cfg.preparacion);else startSet();
 }
 
-$('start').onclick=()=>{
+function startStandalone(){
   // Starting during standalone recovery skips the rest of it
   if(standaloneRecovery()){cancelAnimationFrame(raf);mode='done';stage=null}
   if(!['idle','done'].includes(mode))return;
   if(activeRoutine)return; // During routine, can't manually start
-  autoSave(); // keep the finished exercise if it was never rated
+  safeAutoSave(); // keep the finished exercise if it was never rated
   createCtx();ensureAudio(true);keepAwake();
   beginExercise();
+}
+$('start').onclick=startStandalone;
+$('start-from-config').onclick=()=>{
+  switchView('display',true);
+  if(!activeRoutine&&(['idle','done'].includes(mode)||standaloneRecovery()))startStandalone();
 };
 
 $('pause').onclick=()=>{
   if(mode==='running'){
-    remaining=Math.max(0,(deadline-performance.now())/1000);
+    remaining=Math.max(0,(deadline-Date.now())/1000);
     cancelAnimationFrame(raf);releaseAwake();
-    mode='paused';pausedAt=performance.now();
+    mode='paused';pausedAt=Date.now();
     $('pause').textContent='Continuar';$('phase').textContent='PAUSA';
   }else if(mode==='paused'){
     ensureAudio(true);keepAwake();
-    mode='running';totalPaused+=performance.now()-pausedAt;pausedAt=0;
-    deadline=performance.now()+remaining*1000;lastSecond=-1;
+    mode='running';totalPaused+=Date.now()-pausedAt;pausedAt=0;
+    deadline=Date.now()+remaining*1000;lastSecond=-1;
     $('pause').textContent='Pausar';
     if(stage==='down'||stage==='up')beep(stage);
     tick();
@@ -884,19 +992,31 @@ $('pause').onclick=()=>{
 $('reset').onclick=()=>reset(false);
 
 /* ═══════════════════════════════════════ */
-/* V11: ROUTINE INDICATOR                  */
+/* V11/V16: ROUTINE INDICATOR & CHAIN      */
 /* ═══════════════════════════════════════ */
 function updateRoutineIndicator(){
-  if(!activeRoutine){$('routine-indicator').style.display='none';return}
+  const lock=$('config-routine-lock');
+  if(!activeRoutine){
+    $('routine-indicator').style.display='none';
+    $('ri-chain').innerHTML='';
+    if(lock)lock.style.display='none';
+    return;
+  }
   $('routine-indicator').style.display='block';
   $('ri-name').textContent=activeRoutine.nombre;
   $('ri-progress').textContent=`${routineIndex+1} / ${activeRoutine.ejercicios.length}`;
   const ex=activeRoutine.ejercicios[routineIndex];
   $('ri-current').textContent=ex?`${ex.ejercicio} · ${ex.peso} ${ex.unidad}`:'';
+  $('ri-chain').innerHTML=activeRoutine.ejercicios.map((e,i)=>{
+    const cls=i<routineIndex?'done':i===routineIndex?'current':'';
+    const prefix=i<routineIndex?'✓ ':i===routineIndex?'▶ ':(i+1)+'. ';
+    return `<span class="ri-step ${cls}">${prefix}${h(e.ejercicio)}</span>`;
+  }).join('');
+  if(lock){lock.style.display='block';$('crl-name').textContent=activeRoutine.nombre}
 }
 
 function loadExerciseFromRoutine(index){
-  const ex=activeRoutine.ejercicios[index];
+  const ex=normalizeExercise(activeRoutine.ejercicios[index],getRoutineRecovery(activeRoutine));
   $('exercise').value=ex.ejercicio;
   $('weight').value=ex.peso;
   $('unit').value=ex.unidad;
@@ -907,7 +1027,7 @@ function loadExerciseFromRoutine(index){
   $('sets').value=ex.series;
   $('rest').value=ex.descanso;
   $('prep').value=ex.preparacion;
-  $('recovery').value=activeRoutine.recuperacion;
+  $('recovery').value=ex.recuperacion;
   refreshPhaseLabels();
   refreshWeightHint();
 }
@@ -932,23 +1052,30 @@ function advanceRoutine(){
 }
 
 /* ═══════════════════════════════════════ */
-/* V11: SKIP EXERCISE                      */
+/* V11/V16: SKIP / NEXT EXERCISE           */
 /* ═══════════════════════════════════════ */
 $('skip-exercise').onclick=()=>{
   if(!activeRoutine)return;
-  // During recovery, skip immediately (the finished exercise is kept)
-  if(stage==='recovery'){cancelAnimationFrame(raf);autoSave();advanceRoutine();return}
+  // During recovery, advance immediately (the finished exercise is kept)
+  if(stage==='recovery'){
+    cancelAnimationFrame(raf);
+    ensureAudio(true);keepAwake();
+    safeAutoSave();
+    advanceRoutine();
+    return;
+  }
   // During active exercise, confirm
   if(!confirm('¿Saltar '+cfg.ejercicio+'?'))return;
   cancelAnimationFrame(raf);
-  autoSave(); // V15: if it was already finished, keep it
+  safeAutoSave(); // V15: if it was already finished, keep it
   awaitingRating=false;
   $('rep-prompt').style.display='none';$('rating').style.display='none';
   document.querySelectorAll('[data-rating]').forEach(x=>x.classList.remove('selected'));
   if(routineIndex>=activeRoutine.ejercicios.length-1){routineFinale();return}
+  const rec=getRoutineRecovery(activeRoutine);
   persistRoutine(routineIndex+1);
   // More exercises — start recovery or advance
-  if(activeRoutine.recuperacion>0){begin('recovery',activeRoutine.recuperacion)}
+  if(rec>0){begin('recovery',rec)}
   else{advanceRoutine()}
 };
 
@@ -1034,9 +1161,14 @@ $('records-list').addEventListener('click',e=>{
 });
 function refreshKnownExercises(){
   const names=new Map();
-  Object.values(getMaxes()[activeProfile]||{}).forEach(r=>names.set(normName(r.nombre),r.nombre));
-  getHistory().forEach(x=>{const n=x.ejercicio||x.exercise;if(n&&!names.has(normName(n)))names.set(normName(n),n)});
-  $('known-exercises').innerHTML=[...names.values()].sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<option value="${h(n)}">`).join('');
+  Object.values(getMaxes()[activeProfile]||{}).forEach(r=>{
+    if(r&&r.nombre!=null){const s=String(r.nombre).trim();if(s)names.set(normName(s),s)}
+  });
+  getHistory().forEach(x=>{
+    const raw=x&&(x.ejercicio||x.exercise);
+    if(raw!=null){const s=String(raw).trim();if(s&&!names.has(normName(s)))names.set(normName(s),s)}
+  });
+  $('known-exercises').innerHTML=[...names.values()].sort((a,b)=>String(a).localeCompare(String(b),'es')).map(n=>`<option value="${h(n)}">`).join('');
 }
 function refreshWeightHint(){$('weight-max').textContent=maxHintText($('exercise').value)}
 let recordToastTimer=0;
@@ -1046,7 +1178,7 @@ function showRecordToast(item){
   t.hidden=false;clearTimeout(recordToastTimer);
   recordToastTimer=setTimeout(()=>{t.hidden=true},9000);
 }
-// Metrónomo tab: typing an exercise name fills in your max weight
+// Ejercicio tab: typing an exercise name fills in your max weight
 $('exercise').addEventListener('input',refreshWeightHint);
 $('exercise').addEventListener('change',()=>{
   if(!['idle','done'].includes(mode)&&!standaloneRecovery())return;
@@ -1063,7 +1195,7 @@ function exerciseInfoHTML(ex){
 
 // Live refresh of every exercise card + routine total while editing
 function updateEditorEnergy(){
-  const exs=readEditorExercises();
+  const exs=readEditorExercises(true);
   const cards=$('exercises-container').querySelectorAll('.exercise-item');
   exs.forEach((ex,i)=>{const el=cards[i]&&cards[i].querySelector('.ex-energy');if(el)el.innerHTML=exerciseInfoHTML(ex)});
   $('routine-energy').textContent='⚡ '+fmtEnergy(routineEnergy(exs));
@@ -1114,33 +1246,38 @@ function exerciseHTML(ex,i,total){
 }
 
 function routineCardHTML(r){
-  const exNames=r.ejercicios.map(e=>e.ejercicio||'(sin nombre)').join(', ');
-  const n=r.ejercicios.length;
+  const exs=Array.isArray(r.ejercicios)?r.ejercicios:[];
+  const exNames=exs.map(e=>e.ejercicio||'(sin nombre)').join(', ');
+  const n=exs.length;
+  const rec=getRoutineRecovery(r);
   return `<div class="card routine-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>${h(r.nombre)}</strong>${energyPill(routineEnergy(r.ejercicios))}</div>
-    <p class="muted">${n} ejercicio${n===1?'':'s'} · ${r.recuperacion}s recuperación · ${fmtMin(routineDuration(r.ejercicios,r.recuperacion))}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>${h(r.nombre)}</strong>${energyPill(routineEnergy(exs))}</div>
+    <p class="muted">${n} ejercicio${n===1?'':'s'} · ${rec}s recuperación · ${fmtMin(routineDuration(exs,rec))}</p>
     <p class="muted" style="font-size:.8rem">${h(exNames)}</p>
     <div class="actions" style="margin-top:10px">
-      <button class="primary start-routine" data-id="${r.id}" type="button">▶ Iniciar</button>
-      <button class="secondary edit-routine" data-id="${r.id}" type="button">✏️ Editar</button>
-      <button class="secondary delete-routine" data-id="${r.id}" type="button" style="background:#7f1d1d">🗑 Eliminar</button>
+      <button class="primary start-routine" data-id="${h(r.id)}" type="button">▶ Iniciar</button>
+      <button class="secondary edit-routine" data-id="${h(r.id)}" type="button">✏️ Editar</button>
+      <button class="secondary delete-routine" data-id="${h(r.id)}" type="button" style="background:#7f1d1d">🗑 Eliminar</button>
     </div>
   </div>`;
 }
 
-function readEditorExercises(){
-  return Array.from($('exercises-container').querySelectorAll('.exercise-item')).map(el=>({
-    ejercicio:el.querySelector('.ex-name').value.trim()||'Ejercicio',
-    peso:Number(el.querySelector('.ex-weight').value)||0,
-    unidad:el.querySelector('.ex-unit').value,
-    repeticiones:Math.floor(Number(el.querySelector('.ex-reps').value))||8,
-    series:Math.floor(Number(el.querySelector('.ex-sets').value))||3,
-    bajada:Number(el.querySelector('.ex-down').value)||3,
-    subida:Number(el.querySelector('.ex-up').value)||1,
-    descanso:Number(el.querySelector('.ex-rest').value)||80,
-    preparacion:Number(el.querySelector('.ex-prep').value)||15,
-    etiquetas:el.querySelector('.ex-labels').value
-  }));
+function readEditorExercises(preserveEmpty=false){
+  return Array.from($('exercises-container').querySelectorAll('.exercise-item')).map(el=>{
+    const name=el.querySelector('.ex-name').value.trim();
+    return{
+      ejercicio:preserveEmpty?name:(name||'Ejercicio'),
+      peso:numOr(el.querySelector('.ex-weight').value,0,0),
+      unidad:el.querySelector('.ex-unit').value==='lb'?'lb':'kg',
+      repeticiones:Math.floor(numOr(el.querySelector('.ex-reps').value,8,1)),
+      series:Math.floor(numOr(el.querySelector('.ex-sets').value,3,1)),
+      bajada:numOr(el.querySelector('.ex-down').value,3,.5),
+      subida:numOr(el.querySelector('.ex-up').value,1,.5),
+      descanso:numOr(el.querySelector('.ex-rest').value,80,0),
+      preparacion:numOr(el.querySelector('.ex-prep').value,15,0),
+      etiquetas:phaseLabels[el.querySelector('.ex-labels').value]?el.querySelector('.ex-labels').value:'arriba-abajo'
+    };
+  });
 }
 
 function renderEditorExercises(exercises){
@@ -1172,7 +1309,7 @@ $('exercises-container').addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   const item=btn.closest('.exercise-item');if(!item)return;
   const index=parseInt(item.dataset.index);
-  const exercises=readEditorExercises();
+  const exercises=readEditorExercises(true);
   if(btn.classList.contains('move-up')&&index>0){
     [exercises[index],exercises[index-1]]=[exercises[index-1],exercises[index]];
     renderEditorExercises(exercises);
@@ -1194,8 +1331,8 @@ $('new-routine').onclick=()=>{
 };
 
 $('add-exercise').onclick=()=>{
-  const exercises=readEditorExercises();
-  if(exercises.length>=10){alert('Máximo 10 ejercicios por rutina.');return}
+  const exercises=readEditorExercises(true);
+  if(exercises.length>=15){alert('Máximo 15 ejercicios por rutina.');return}
   exercises.push(defaultExercise());
   renderEditorExercises(exercises);
 };
@@ -1214,15 +1351,15 @@ $('apply-maxes').onclick=()=>{
 $('save-routine').onclick=()=>{
   const nombre=$('routine-name-input').value.trim();
   if(!nombre){alert('Escribe un nombre para la rutina.');return}
-  const exercises=readEditorExercises();
+  const exercises=readEditorExercises(true);
   if(!exercises.length){alert('Agrega al menos un ejercicio.');return}
   // Validate exercise names
-  const empty=exercises.findIndex(e=>!e.ejercicio||e.ejercicio==='Ejercicio');
-  if(empty>=0&&!exercises[empty].ejercicio){alert('El ejercicio '+(empty+1)+' necesita un nombre.');return}
-  const recovery=Math.max(0,Math.floor(Number($('routine-recovery').value)||0));
+  const empty=exercises.findIndex(e=>!e.ejercicio);
+  if(empty>=0){alert('El ejercicio '+(empty+1)+' necesita un nombre.');return}
+  const recovery=Math.floor(numOr($('routine-recovery').value,0,0));
   const routines=getRoutines();
   if(editingRoutineId){
-    const idx=routines.findIndex(r=>r.id===editingRoutineId);
+    const idx=routines.findIndex(r=>String(r.id)===String(editingRoutineId));
     if(idx>=0)routines[idx]={...routines[idx],nombre,recuperacion:recovery,ejercicios:exercises};
   }else{
     routines.push({
@@ -1237,44 +1374,48 @@ $('save-routine').onclick=()=>{
 $('cancel-routine').onclick=()=>{editingRoutineId=null;showRoutineList()};
 
 function editRoutine(id){
-  const r=getRoutines().find(x=>x.id===id);if(!r)return;
-  editingRoutineId=id;
+  const r=getRoutines().find(x=>String(x.id)===String(id));if(!r)return;
+  editingRoutineId=r.id;
   $('editor-title').textContent='Editar rutina';
   $('routine-name-input').value=r.nombre;
-  $('routine-recovery').value=r.recuperacion;
-  renderEditorExercises(r.ejercicios);
+  $('routine-recovery').value=getRoutineRecovery(r);
+  renderEditorExercises(r.ejercicios||[defaultExercise()]);
   showRoutineEditor();
 }
 
 function deleteRoutine(id){
   if(!confirm('¿Eliminar esta rutina?'))return;
-  saveRoutines(getRoutines().filter(r=>r.id!==id));
+  saveRoutines(getRoutines().filter(r=>String(r.id)!==String(id)));
   renderRoutineList();
 }
 
 function startRoutine(routine,index=0){
   if(!routine||!Array.isArray(routine.ejercicios)||!routine.ejercicios.length){alert('Rutina vacía.');return}
+  const normalized=cloneRoutine(routine);
+  if(!normalized.ejercicios.length){alert('Rutina vacía.');return}
   reset(true);
-  activeRoutine=routine;routineIndex=Math.max(0,Math.min(index,routine.ejercicios.length-1));
+  activeRoutine=normalized;
+  routineIndex=Math.max(0,Math.min(index,normalized.ejercicios.length-1));
   $('resume-routine').hidden=true;
-  switchView('metronome');
+  switchView('display',true);
   loadExerciseFromRoutine(routineIndex);
   updateRoutineIndicator();
-  $('skip-exercise').style.display='';
+  updateSkipButton();
   createCtx();ensureAudio(true);keepAwake();
   persistRoutine(routineIndex);
   beginExercise();
 }
 function startRoutineById(id){
   if(activeRoutine&&!confirm('Hay una rutina en curso. ¿Terminarla y empezar esta?'))return;
-  startRoutine(getRoutines().find(r=>r.id===id),0);
+  const r=getRoutines().find(x=>String(x.id)===String(id));
+  startRoutine(r,0);
 }
 
-// V15: offer to continue a routine interrupted by an app reload
+// V15/V16: offer to continue a routine interrupted by an app reload
 function checkResume(){
   let s=null;try{s=JSON.parse(localStorage.getItem(ACTIVE_ROUTINE_KEY)||'null')}catch(e){}
   const ok=s&&s.routine&&Array.isArray(s.routine.ejercicios)&&Number.isInteger(s.index)
-    &&s.index<s.routine.ejercicios.length&&Date.now()-(s.at||0)<12*3600e3;
+    &&s.index>=0&&s.index<s.routine.ejercicios.length&&Date.now()-(s.at||0)<12*3600e3;
   if(!ok){try{localStorage.removeItem(ACTIVE_ROUTINE_KEY)}catch(e){}return}
   const n=s.routine.ejercicios.length,ex=s.routine.ejercicios[s.index];
   $('resume-text').textContent=`«${s.routine.nombre}» se quedó a medias. Sigue el ejercicio ${s.index+1} de ${n}: ${ex.ejercicio}.`;
@@ -1388,11 +1529,14 @@ function saveExercise(rating){
   };
   const a=getHistory();a.unshift(item);
   try{localStorage.setItem('tempo-history',JSON.stringify(a.slice(0,1500)))}catch(e){}
-  renderHistory();sendToSheet(item);
-  // V15: update local max-weight record
-  const maxes=getMaxes();
-  if(recordMax(item,maxes)){saveMaxes(maxes);showRecordToast(item);renderRecords()}
-  refreshKnownExercises();refreshWeightHint();
+  try{renderHistory()}catch(e){}
+  try{sendToSheet(item)}catch(e){}
+  // V15/V16: update local max-weight record (isolated so it can never interrupt a routine)
+  try{
+    const maxes=getMaxes();
+    if(recordMax(item,maxes)){saveMaxes(maxes);showRecordToast(item);renderRecords()}
+    refreshKnownExercises();refreshWeightHint();
+  }catch(e){}
   return item;
 }
 
@@ -1402,6 +1546,7 @@ function autoSave(){
   const item=saveExercise(worstSeriesRating());
   if(item)$('rating-status').textContent='✓ Guardado automáticamente como '+item.semaforo.toUpperCase()+' (según tus series).';
 }
+function safeAutoSave(){try{autoSave()}catch(e){console.error('autoSave error:',e)}}
 
 function finishRoutine(item){
   // Fallback only: routineFinale() normally ends the routine before the last rating
@@ -1433,7 +1578,7 @@ document.querySelectorAll('[data-rating]').forEach(b=>b.addEventListener('click'
 }));
 
 // V15: if the app is closed/killed with a finished-but-unrated exercise, keep it
-window.addEventListener('pagehide',()=>autoSave());
+window.addEventListener('pagehide',()=>safeAutoSave());
 
 /* ═══════════════════════════════════════ */
 /* EXPORT                                  */
